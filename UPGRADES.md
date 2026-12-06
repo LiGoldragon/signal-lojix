@@ -1,3 +1,11 @@
+# 0.13.0 to 0.13.1
+
+Pin Horizon 0.22.0 (`3da00e7e9febc2589bf1df54471c2a5adca68104`).
+The ordinary configuration can carry a node's `Headroom.{ Low High }` in
+its existing Horizon definition. Both watermarks are GiB. The Signal
+schema and generated Rust are unchanged, but peers must update together
+before transporting a definition that uses the new capability.
+
 # 0.11.1 to 0.13.0
 
 Pin the live-compatible Horizon 0.19.0 repair line. Its two appended

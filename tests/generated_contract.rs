@@ -281,6 +281,21 @@ fn wired_repair_capabilities_cross_archive_and_datom() {
 
 #[cfg(feature = "datom")]
 #[test]
+fn headroom_in_test_defaults_crosses_archive_and_datom() {
+    let mut definition = gold_horizon_definition();
+    definition.horizon_configuration.generic_nodes[0]
+        .capabilities
+        .push(horizon_lib::NodeCapability::Headroom(
+            horizon_lib::Headroom {
+                low_watermark: 8,
+                high_watermark: 21,
+            },
+        ));
+    assert_horizon_definition_crosses_archive_and_datom(definition);
+}
+
+#[cfg(feature = "datom")]
+#[test]
 fn datom_round_trip_preserves_bare_punctuation_strings() {
     use datom_codec::{Actualizing, Budget, Datomizable, Potential};
     use protos::{Protosizable, ReaderBudget, Textualizable};
