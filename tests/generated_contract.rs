@@ -627,3 +627,32 @@ fn an_observed_phase_event_crosses_datom() {
         .expect("restore datom observed phase event");
     assert_eq!(restored, response);
 }
+
+#[cfg(feature = "datom")]
+#[test]
+fn horizon_0_23_capabilities_in_test_defaults_cross_archive_and_datom() {
+    let mut definition = gold_horizon_definition();
+    definition.horizon_configuration.generic_nodes[0]
+        .capabilities
+        .extend([
+            horizon_lib::NodeCapability::MemoryCeiling(horizon_lib::MemoryCeiling {
+                user_share: 60,
+                system_share: 20,
+            }),
+            horizon_lib::NodeCapability::BatteryCare(horizon_lib::BatteryCare {
+                resume: 75,
+                limit: 80,
+                full_every: 30,
+            }),
+            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter {
+                media_center_startup: horizon_lib::MediaCenterStartup::ByHand,
+            }),
+        ]);
+    for user in &mut definition.cluster_definition.users {
+        for key in &mut user.user_pub_key_vector {
+            key.user_capability_vector
+                .push(horizon_lib::UserCapability::NexusDevelopment);
+        }
+    }
+    assert_horizon_definition_crosses_archive_and_datom(definition);
+}

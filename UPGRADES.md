@@ -1,3 +1,17 @@
+# 0.13.1 to 0.13.2
+
+Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`). The ordinary
+configuration can carry a node's `MemoryCeiling`, `BatteryCare` and
+`MediaCenter`, and a user's `NexusDevelopment`, inside its existing Horizon
+definition. The Signal schema and generated Rust are unchanged, but peers
+must update together before transporting a definition that uses one of them.
+
+The flake builds from build-base: the committed `Cargo.nix` and
+`crate-hashes.json`, build-base's nixpkgs and toolchain, and one bare input.
+`checks.default` holds the tests under `default` and `datom` (compiled by
+clippy-driver under `-D warnings`), `test-default`, `doc`, `fmt`, `cargo-nix`
+and the two law checks. `rust-toolchain.toml` is gone.
+
 # 0.13.0 to 0.13.1
 
 Pin Horizon 0.22.0 (`3da00e7e9febc2589bf1df54471c2a5adca68104`).
