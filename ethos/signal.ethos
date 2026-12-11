@@ -48,7 +48,8 @@ Signal
   SecretsInput.[ NoSecrets SecretsDirectory.SecretsDirectory ]
   RequestedDeploymentAction.[ Host.HostDeployAction UserEnvironment.UserEnvironmentAction UserEnvironmentRetirement ]
   NodeName.String
-  RejectedQuery.{ QueryRejectionReason DatabaseMarker }
+  RejectedQuery.[ Marked.MarkedQueryRejection CommitSequenceUnreadable ]
+  MarkedQueryRejection.{ QueryRejectionReason DatabaseMarker }
   GenerationLookup.{ GenerationIdentifier }
   TestOutcome.[ Pending Passed Failed.FailureStage ]
   TestRunLookup.{ ClusterName NodeName Option<TestRunIdentifier> }

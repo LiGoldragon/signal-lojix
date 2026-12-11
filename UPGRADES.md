@@ -1,3 +1,13 @@
+# 0.16.0 to 0.16.1
+
+A query whose store cannot say which commit it stands at is refused without a
+marker. `RejectedQuery` is now either `Marked.MarkedQueryRejection`, carrying
+the reason and real database marker, or `CommitSequenceUnreadable`, carrying
+nothing. No marker is invented. This changes the wire; all peers move together.
+No stored record holds a query rejection. The Horizon dependency also moves to
+0.27.1 (`87b1c18b`), which corrects the shipped hardware rules without
+changing the archived Horizon types.
+
 # 0.15.0 to 0.16.0
 
 Horizon 0.27.0 (`e71cade16e257478f990919beac0efd5b3b1c1e0`) moves all installed parts
