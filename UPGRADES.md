@@ -1,3 +1,11 @@
+# 0.14.1 to 0.14.2
+
+A query whose store cannot say which commit it stands at is refused without a
+marker. `RejectedQuery` is now either `Marked.MarkedQueryRejection`, carrying
+the reason and real database marker, or `CommitSequenceUnreadable`, carrying
+nothing. No marker is invented. This changes the wire; all peers move together.
+No stored record holds a query rejection.
+
 # 0.14.0 to 0.14.1
 
 The ordinary Signal contract now uses the canonical paired input/output order:
