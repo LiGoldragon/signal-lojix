@@ -9,11 +9,11 @@ newtype: `NodeName("zeus".into())`, `.0` to read it. `AdmissionMarker`,
 `{ CommitSequence StateDigest }`, and read and print as the `DatabaseMarker`
 they sit beside: `{ 5 7 }`.
 
-**Dispatch:** lojix matches `Input` itself and does not implement the
-generated `Answering` trait. Ethos Zero pairs each input with the output at
-its position; this contract's outputs keep their wire order instead, so a
-successful watch is `Watching`, not the `ConfigurationRejected` that
-positional dispatch would pick.
+**Dispatch:** each successful output is paired with its input by position.
+For example, `WatchDeployments` receives `DeploymentsWatched`; refusals and
+the deployment-phase reaction follow the paired outputs. Horizon 0.26
+changes the definition carried by `Configure`, not those positions.
+See [UPGRADES.md](UPGRADES.md) for the client and daemon compatibility boundary.
 
 `signal::Signalizable::signalize` archives a query or response into portable
 rkyv bytes. A receiver constructs `signal::Signal<T>` from owned peer bytes

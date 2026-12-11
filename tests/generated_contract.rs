@@ -46,6 +46,7 @@ fn gold_horizon_definition() -> horizon_lib::HorizonDefinition {
                             first_integer_option: None,
                             second_integer_option: None,
                             location_option: None,
+                            hardware_part_vector: vec![],
                         },
                     },
                 ),
@@ -116,6 +117,10 @@ fn gold_horizon_definition() -> horizon_lib::HorizonDefinition {
                 domain_name_vector: vec![],
             },
         },
+        hardware_library: horizon_lib::HardwareLibrary {
+            model_identity_vector: vec![],
+            hardware_rule_vector: vec![],
+        },
         cluster_definition: horizon_lib::ClusterDefinition {
             cluster_name: horizon_lib::ClusterName("production.eu".into()),
             cluster_nodes: horizon_lib::ClusterNodes(vec![]),
@@ -181,7 +186,7 @@ fn assert_horizon_definition_crosses_archive_and_datom(definition: horizon_lib::
     use protos::{Protosizable, ReaderBudget, Textualizable};
     use signal_lojix::{FlakeAttribute, FlakeReference, NixSystem};
 
-    let configuration = LojixNexusConfiguration {
+    let query = Input::Configure(LojixNexusConfiguration {
         test_defaults_choice: TestDefaultsChoice::TestDefaults(signal_lojix::TestDefaults {
             cluster_name: ClusterName("production.eu".into()),
             node_name: NodeName("opencode-test".into()),
@@ -194,21 +199,12 @@ fn assert_horizon_definition_crosses_archive_and_datom(definition: horizon_lib::
             horizon_definition_option: Some(definition),
         }),
         ..configuration()
-    };
-    let sent = configuration
-        .signalize()
-        .expect("signalize Gold definition");
-    let received = Signal::<LojixNexusConfiguration>::from(sent.bytes().to_vec());
-    assert_eq!(
-        received.restore().expect("restore Gold definition"),
-        configuration
-    );
-    let rendered = configuration
-        .clone()
-        .datomize(vec![])
-        .protosize()
-        .textualize();
-    let restored = Potential::<LojixNexusConfiguration>::from(rendered)
+    });
+    let sent = query.signalize().expect("signalize Gold definition");
+    let received = Signal::<Input>::from(sent.bytes().to_vec());
+    assert_eq!(received.restore().expect("restore Gold definition"), query);
+    let rendered = query.clone().datomize(vec![]).protosize().textualize();
+    let restored = Potential::<Input>::from(rendered)
         .actualize(&mut Budget {
             remaining: 4_096,
             reader: ReaderBudget::try_from(4_096).expect("bounded reader budget"),
@@ -216,7 +212,7 @@ fn assert_horizon_definition_crosses_archive_and_datom(definition: horizon_lib::
             maximum_depth: 256,
         })
         .expect("restore Gold definition from Datom");
-    assert_eq!(restored, configuration);
+    assert_eq!(restored, query);
 }
 
 #[cfg(feature = "datom")]
@@ -964,4 +960,33 @@ fn an_unreadable_store_rejection_names_itself_in_datom() {
         })
         .expect("restore unreadable-store rejection");
     assert_eq!(restored, response);
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn configure_carry_hardware_rules_machine_parts_and_installation_resume() {
+    let mut definition = gold_horizon_definition();
+    let part = horizon_lib::HardwarePart("fixture-board".into());
+    let node = &mut definition.horizon_configuration.generic_nodes.0[0];
+    let horizon_lib::MachineDefinition::Metal(metal) = &mut node.machine_definition else {
+        unreachable!()
+    };
+    metal.hardware.hardware_part_vector.push(part.clone());
+    node.node_variant = horizon_lib::NodeVariant::Installation(horizon_lib::Installation {
+        bootloader: horizon_lib::Bootloader::Uefi,
+        disk_layout_vector: vec![],
+        swap_device_vector: vec![],
+        resume_target_option: Some(horizon_lib::ResumeTarget {
+            device_path: horizon_lib::DevicePath("/dev/fixture".into()),
+            resume_offset_option: Some(horizon_lib::ResumeOffset(117)),
+        }),
+    });
+    definition
+        .hardware_library
+        .hardware_rule_vector
+        .push(horizon_lib::HardwareRule {
+            hardware_criterion_vector: vec![horizon_lib::HardwareCriterion::Part(part)],
+            hardware_fix_vector: vec![horizon_lib::HardwareFix::LoadsUsbStorage],
+        });
+    assert_horizon_definition_crosses_archive_and_datom(definition);
 }

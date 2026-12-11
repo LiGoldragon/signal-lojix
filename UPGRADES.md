@@ -1,3 +1,14 @@
+# 0.14.1 to 0.15.0
+
+This contract embeds Horizon 0.26.0 (`a43bb0d8c112d20c5dae5c50e78830bb783c3dd9`).
+A definition now carries a hardware catalogue, a machine carries its listed parts,
+and an installation can name its resume device and optional swap-file offset.
+These are new positional Datom fields and a different archive layout. The paired
+operation order, heads and refusal reasons have not changed. Update the Lojix
+daemon, ordinary client and owner client together; do not give old archives to
+the new reader or the converse. The production upgrade is directly from Horizon
+0.24.0; Horizon 0.25 was staged only, not a production store writer.
+
 # 0.14.0 to 0.14.1
 
 The ordinary Signal contract now uses the canonical paired input/output order:
