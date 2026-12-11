@@ -574,6 +574,9 @@ pub enum DeploymentTerminalReason {
     EnvironmentLive,
     EnvironmentPinned,
     EnvironmentRetirementFailed,
+    LoginctlUnset,
+    SystemdRunUnset,
+    BashUnset,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

@@ -1,3 +1,13 @@
+# 0.13.2 to 0.13.3
+
+`DeploymentTerminalReason` gains three unit variants, appended:
+`LoginctlUnset`, `SystemdRunUnset` and `BashUnset`. Lojix 0.27 names the
+target tool it was not given when it refuses or fails a deployment that needs
+one. Being unit variants appended to a unit enum, they keep the archived
+footprint, so every stored deployment record still decodes. A reader older than
+this version cannot decode a record that holds one of them. Peers move
+together.
+
 # 0.13.1 to 0.13.2
 
 Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`). The ordinary
