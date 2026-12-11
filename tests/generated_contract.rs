@@ -306,6 +306,63 @@ fn headroom_in_test_defaults_crosses_archive_and_datom() {
     assert_horizon_definition_crosses_archive_and_datom(definition);
 }
 
+/// A system closure's home-activations.datom (j24k): each Home it embeds,
+/// in order, as its user, the system unit that activates it, and the Home
+/// generation that unit activates. CriomOS writes it in user-name order, and
+/// `[]` when the system embeds no Home (afpa).
+#[cfg(feature = "datom")]
+#[test]
+fn a_closures_home_activations_read_from_their_datom_in_order() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+    use signal_lojix::{ClosurePath, HomeActivation, HomeActivations, SystemdUnitName, UserName};
+
+    let budget = || Budget {
+        remaining: 4_096,
+        reader: ReaderBudget::try_from(4_096).expect("bounded reader budget"),
+        depth: 0,
+        maximum_depth: 256,
+    };
+    let home = |user: &str, generation: &str| HomeActivation {
+        user_name: UserName(user.into()),
+        systemd_unit_name: SystemdUnitName(format!("home-manager-{user}.service")),
+        closure_path: ClosurePath(generation.into()),
+    };
+    let text = "[ { li home-manager-li.service /nix/store/0f3n9cr9s0a6ih7mgw5n8a9vb8rh2r9z-home-manager-generation } { bird home-manager-bird.service /nix/store/9z8y7x6w5v4u3t2s1r0q9p8o7n6m5l4k-home-manager-generation } ]";
+    let activations = Potential::<HomeActivations>::from(text.to_owned())
+        .actualize(&mut budget())
+        .expect("read the closure's home activations");
+    assert_eq!(
+        activations,
+        HomeActivations(vec![
+            home(
+                "li",
+                "/nix/store/0f3n9cr9s0a6ih7mgw5n8a9vb8rh2r9z-home-manager-generation"
+            ),
+            home(
+                "bird",
+                "/nix/store/9z8y7x6w5v4u3t2s1r0q9p8o7n6m5l4k-home-manager-generation"
+            ),
+        ])
+    );
+
+    let rendered = activations
+        .clone()
+        .datomize(vec![])
+        .protosize()
+        .textualize();
+    let restored = Potential::<HomeActivations>::from(rendered)
+        .actualize(&mut budget())
+        .expect("read the rendered home activations back");
+    assert_eq!(restored, activations);
+
+    // A system with no Home writes an empty vector.
+    let none = Potential::<HomeActivations>::from("[]".to_owned())
+        .actualize(&mut budget())
+        .expect("read a closure that embeds no Home");
+    assert_eq!(none, HomeActivations(Vec::new()));
+}
+
 #[cfg(feature = "datom")]
 #[test]
 fn datom_round_trip_preserves_bare_punctuation_strings() {

@@ -85,6 +85,9 @@ Signal
   SubscriptionOpened.{ SubscriptionToken CommitSequence }
   WatchRejectionReason.[ MalformedWatch SubscriptionLimitReached StreamUnavailable ]
   ActivationBackend.[ HomeManagerNixProfileV1 NixosSystemdBootV1 ]
+  SystemdUnitName.String
+  HomeActivation.{ UserName SystemdUnitName ClosurePath }
+  HomeActivations.⟦HomeActivation⟧
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
   RejectedUnwatch.{ UnwatchRejectionReason SubscriptionToken }
   EventLogPage.{ ⟦DeploymentPhaseEvent⟧ ⟦CacheRetentionTransitionEvent⟧ DatabaseMarker }

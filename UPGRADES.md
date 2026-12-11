@@ -1,3 +1,15 @@
+# 0.16.1 to 0.16.2
+
+The type of a system closure's `home-activations.datom` is added (j24k):
+`HomeActivations`, every Home the closure embeds in the order they are
+activated, each a `HomeActivation.{ UserName SystemdUnitName ClosurePath }`,
+as in `[ { li home-manager-li.service /nix/store/…-home-manager-generation } ]`.
+No request or reply carries it yet; a later Lojix reads it from the closure.
+The Horizon dependency moves to 0.27.2 (`ebc68d4a`), which adds the user
+capability `FlowHeartbeat`: a 0.16.1 peer cannot read a Horizon definition
+that names it, and every other frame reads as before. No stored record
+changes.
+
 # 0.16.0 to 0.16.1
 
 A query whose store cannot say which commit it stands at is refused without a
