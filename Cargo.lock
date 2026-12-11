@@ -332,7 +332,7 @@ dependencies = [
 
 [[package]]
 name = "signal-lojix"
-version = "0.16.2"
+version = "0.17.0"
 dependencies = [
  "datom-codec",
  "ethos-zero",

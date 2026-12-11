@@ -15,6 +15,12 @@ the deployment-phase reaction follow the paired outputs. Horizon 0.27
 changes the definition carried by `Configure`, not those positions.
 See [UPGRADES.md](UPGRADES.md) for the client and daemon compatibility boundary.
 
+**Homes:** `HomeActivations` is the type of the `home-activations.datom` a
+system closure embeds, the Homes it carries in activation order. A
+`GenerationListing` carries, for each listed deployment that read one, its
+`DeploymentHomes`: per Home, whether it matched the user's Current Home and
+what activating it came to.
+
 `signal::Signalizable::signalize` archives a query or response into portable
 rkyv bytes. A receiver constructs `signal::Signal<T>` from owned peer bytes
 and restores the typed value with `signal::Restorable::restore`. Those kinds

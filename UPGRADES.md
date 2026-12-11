@@ -1,3 +1,33 @@
+# 0.16.2 to 0.17.0
+
+Lojix 0.30 activates the Homes a system closure embeds (j24k part 2), and the
+ordinary contract carries what it did. These change the wire layout; the
+daemon, the ordinary client and the owner client move together.
+
+- `Generation` gains its `DeploymentEnvironment` after the node name, so a
+  queried generation says whose environment it is: the host, or a user's
+  Home.
+- `GenerationListing` gains a vector of `DeploymentHomes` before the database
+  marker: for each listed deployment whose closure embeds Homes, one
+  `HomeReport.{ HomeActivation HomeComparison Option<HomeOutcome> }` per
+  Home, in activation order.
+  - `HomeComparison.[ Same Differs.CurrentHome ]` compares the entry with the
+    user's Current Home on the node when the closure was read;
+    `CurrentHome.{ Option<ClosurePath> }` is that Current, absent when the
+    user had none.
+  - `HomeOutcome.[ Activated.GenerationIdentifier Failed.HomeFailure ]` is
+    what the Home step came to, absent until it ran;
+    `HomeFailure.{ HomeActivationStage FailureEvidence }` names the step that
+    failed, `HomeActivationStage.[ UnitStart ProfileSet ]`.
+- `DeploymentFailureStage` gains `ReadHomes`, appended.
+- `DeploymentTerminalReason` gains, appended in this order: `SystemctlUnset`,
+  `RunuserUnset`, `NixEnvUnset`, `HomeActivationsPathUnset`,
+  `HomeActivationFailed` and `HomeActivationsUnreadable`. Every earlier
+  discriminant is unchanged.
+
+No stored record of this contract changes its layout; Lojix keeps its own
+records of these types.
+
 # 0.16.1 to 0.16.2
 
 The type of a system closure's `home-activations.datom` is added (j24k):

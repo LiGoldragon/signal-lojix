@@ -357,6 +357,7 @@ pub struct PinLabel(pub alloc::string::String);
 pub struct GenerationListing {
     pub generation_vector: alloc::vec::Vec<Generation>,
     pub deployment_record_vector: alloc::vec::Vec<DeploymentRecord>,
+    pub deployment_homes_vector: alloc::vec::Vec<DeploymentHomes>,
     pub database_marker: DatabaseMarker,
 }
 #[rustfmt::skip]
@@ -644,6 +645,76 @@ pub struct HomeActivation {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub struct HomeActivations(pub alloc::vec::Vec<HomeActivation>);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct DeploymentHomes {
+    pub deployment_identifier: DeploymentIdentifier,
+    pub home_report_vector: alloc::vec::Vec<HomeReport>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct HomeReport {
+    pub home_activation: HomeActivation,
+    pub home_comparison: HomeComparison,
+    pub home_outcome_option: core::option::Option<HomeOutcome>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum HomeComparison {
+    Same,
+    Differs(CurrentHome),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct CurrentHome {
+    pub closure_path_option: core::option::Option<ClosurePath>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum HomeOutcome {
+    Activated(GenerationIdentifier),
+    Failed(HomeFailure),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct HomeFailure {
+    pub home_activation_stage: HomeActivationStage,
+    pub failure_evidence: FailureEvidence,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum HomeActivationStage {
+    UnitStart,
+    ProfileSet,
+}
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(
@@ -940,6 +1011,7 @@ pub enum DeploymentFailureStage {
     CopyClosure,
     Admission,
     FlakeAuth,
+    ReadHomes,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -976,6 +1048,12 @@ pub enum DeploymentTerminalReason {
     LoginctlUnset,
     SystemdRunUnset,
     BashUnset,
+    SystemctlUnset,
+    RunuserUnset,
+    NixEnvUnset,
+    HomeActivationsPathUnset,
+    HomeActivationFailed,
+    HomeActivationsUnreadable,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1032,6 +1110,7 @@ pub struct Generation {
     pub deployment_identifier: DeploymentIdentifier,
     pub cluster_name: ClusterName,
     pub node_name: NodeName,
+    pub deployment_environment: DeploymentEnvironment,
     pub generation_artifact: GenerationArtifact,
     pub activation_effect: ActivationEffect,
     pub generation_slot: GenerationSlot,

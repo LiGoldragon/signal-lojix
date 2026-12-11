@@ -59,7 +59,7 @@ Signal
   FailureStage.[ HermeticCheck BringUp Assert Deploy TearDown ]
   HostDeployAction.[ TestActivation ScheduleBootOnce Realize SetBootProfile Evaluate ActivateNow ]
   PinLabel.String
-  GenerationListing.{ ⟦Generation⟧ ⟦DeploymentRecord⟧ DatabaseMarker }
+  GenerationListing.{ ⟦Generation⟧ ⟦DeploymentRecord⟧ ⟦DeploymentHomes⟧ DatabaseMarker }
   DeploymentLookup.{ DeploymentIdentifier }
   UnwatchRejectionReason.[ SubscriptionTokenUnknown SubscriptionAlreadyClosed ]
   GenerationSlot.[ Pinned Recent Rollback BootPending Current ]
@@ -88,6 +88,13 @@ Signal
   SystemdUnitName.String
   HomeActivation.{ UserName SystemdUnitName ClosurePath }
   HomeActivations.⟦HomeActivation⟧
+  DeploymentHomes.{ DeploymentIdentifier ⟦HomeReport⟧ }
+  HomeReport.{ HomeActivation HomeComparison Option<HomeOutcome> }
+  HomeComparison.[ Same Differs.CurrentHome ]
+  CurrentHome.{ Option<ClosurePath> }
+  HomeOutcome.[ Activated.GenerationIdentifier Failed.HomeFailure ]
+  HomeFailure.{ HomeActivationStage FailureEvidence }
+  HomeActivationStage.[ UnitStart ProfileSet ]
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
   RejectedUnwatch.{ UnwatchRejectionReason SubscriptionToken }
   EventLogPage.{ ⟦DeploymentPhaseEvent⟧ ⟦CacheRetentionTransitionEvent⟧ DatabaseMarker }
@@ -117,13 +124,13 @@ Signal
   CommandArgument.String
   ExitCode.Integer
   FailureDetail.String
-  DeploymentFailureStage.[ Build Eval MaterializeHorizon Daemon Activate CopyClosure Admission FlakeAuth ]
+  DeploymentFailureStage.[ Build Eval MaterializeHorizon Daemon Activate CopyClosure Admission FlakeAuth ReadHomes ]
   FlakeReference.String
-  DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed LoginctlUnset SystemdRunUnset BashUnset ]
+  DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed LoginctlUnset SystemdRunUnset BashUnset SystemctlUnset RunuserUnset NixEnvUnset HomeActivationsPathUnset HomeActivationFailed HomeActivationsUnreadable ]
   GenerationSelection.[ ByNode.NodeSelector ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ]
   RequestedGenerationArtifact.[ UserEnvironment CompleteHost BaseHost ]
   NodeSelector.{ ClusterName NodeName Option<RequestedGenerationArtifact> }
   DeploymentOutputSelector.{ FlakeAttribute }
-  Generation.{ GenerationIdentifier DeploymentIdentifier ClusterName NodeName GenerationArtifact ActivationEffect GenerationSlot Option<ClosurePath> Option<ImmutableRevision> }
+  Generation.{ GenerationIdentifier DeploymentIdentifier ClusterName NodeName DeploymentEnvironment GenerationArtifact ActivationEffect GenerationSlot Option<ClosurePath> Option<ImmutableRevision> }
   TestRunRecord.{ TestRunIdentifier ClusterName NodeName NodeName TestMode TestRunPhase TestOutcome Option<ClosurePath> }
   DetailTruncated.Boolean ]

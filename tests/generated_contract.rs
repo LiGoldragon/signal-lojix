@@ -497,6 +497,7 @@ fn retirement_deployment_response() -> Output {
     Output::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: records,
+        deployment_homes_vector: vec![],
         database_marker: marker,
     })
 }
@@ -563,6 +564,7 @@ fn failed_deployment_response() -> Output {
                 }),
             })),
         }],
+        deployment_homes_vector: vec![],
         database_marker: marker,
     })
 }
@@ -634,6 +636,7 @@ fn failed_closure_copy_response() -> Output {
                 }),
             })),
         }],
+        deployment_homes_vector: vec![],
         database_marker: marker,
     })
 }
@@ -1090,4 +1093,243 @@ fn an_unreadable_commit_sequence_rejection_carries_no_marker_in_datom() {
         })
         .expect("restore unreadable commit sequence");
     assert_eq!(restored, output);
+}
+
+fn home_listing() -> Output {
+    use signal_lojix::{
+        ClosurePath, CommandArgument, CommandProgram, CommitSequence, CurrentHome, DatabaseMarker,
+        DeploymentHomes, DeploymentIdentifier, DetailTruncated, ExitCode, FailedCommand,
+        FailureDetail, FailureEvidence, GenerationIdentifier, GenerationListing, HomeActivation,
+        HomeActivationStage, HomeComparison, HomeFailure, HomeOutcome, HomeReport, StateDigest,
+        SystemdUnitName, UserName,
+    };
+
+    let home = |user: &str| HomeActivation {
+        user_name: UserName(user.into()),
+        systemd_unit_name: SystemdUnitName(format!("home-manager-{user}.service")),
+        closure_path: ClosurePath(format!("/nix/store/x-{user}-home-manager-generation")),
+    };
+    Output::GenerationsQueried(GenerationListing {
+        generation_vector: vec![],
+        deployment_record_vector: vec![],
+        deployment_homes_vector: vec![DeploymentHomes {
+            deployment_identifier: DeploymentIdentifier(77),
+            home_report_vector: vec![
+                HomeReport {
+                    home_activation: home("li"),
+                    home_comparison: HomeComparison::Same,
+                    home_outcome_option: Some(HomeOutcome::Activated(GenerationIdentifier(12))),
+                },
+                HomeReport {
+                    home_activation: home("bird"),
+                    home_comparison: HomeComparison::Differs(CurrentHome {
+                        closure_path_option: Some(ClosurePath(
+                            "/nix/store/y-bird-home-manager-generation".into(),
+                        )),
+                    }),
+                    home_outcome_option: Some(HomeOutcome::Failed(HomeFailure {
+                        home_activation_stage: HomeActivationStage::UnitStart,
+                        failure_evidence: FailureEvidence {
+                            failed_command_option: Some(FailedCommand {
+                                command_program: CommandProgram("systemctl".into()),
+                                command_argument_vector: vec![
+                                    CommandArgument("start".into()),
+                                    CommandArgument("home-manager-bird.service".into()),
+                                ],
+                                exit_code_option: Some(ExitCode(1)),
+                            }),
+                            failure_detail: FailureDetail(
+                                "Job for home-manager-bird.service failed".into(),
+                            ),
+                            detail_truncated: DetailTruncated(false),
+                        },
+                    })),
+                },
+                HomeReport {
+                    home_activation: home("ada"),
+                    home_comparison: HomeComparison::Differs(CurrentHome {
+                        closure_path_option: None,
+                    }),
+                    home_outcome_option: None,
+                },
+            ],
+        }],
+        database_marker: DatabaseMarker {
+            commit_sequence: CommitSequence(21),
+            state_digest: StateDigest(34),
+        },
+    })
+}
+
+#[test]
+fn a_listing_carrying_home_reports_crosses_peer_bytes() {
+    let response = home_listing();
+    let sent = response.signalize().expect("signalize home listing");
+    let received = Signal::<Output>::from(sent.bytes().to_vec());
+    assert_eq!(received.restore().expect("restore home listing"), response);
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn a_listing_carrying_home_reports_crosses_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let response = home_listing();
+    let rendered = response.clone().datomize(vec![]).protosize().textualize();
+    for name in ["Same", "Differs", "Activated", "Failed", "UnitStart"] {
+        assert!(
+            rendered.contains(name),
+            "the home reports name {name}: {rendered}"
+        );
+    }
+    let restored = Potential::<Output>::from(rendered)
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("restore home listing");
+    assert_eq!(restored, response);
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn each_terminal_reason_reads_and_prints_by_its_own_name() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+    use signal_lojix::DeploymentTerminalReason;
+
+    let budget = || Budget {
+        remaining: 4_096,
+        reader: ReaderBudget::try_from(4_096).expect("bounded reader budget"),
+        depth: 0,
+        maximum_depth: 256,
+    };
+    for (name, reason) in [
+        ("BashUnset", DeploymentTerminalReason::BashUnset),
+        ("SystemctlUnset", DeploymentTerminalReason::SystemctlUnset),
+        ("RunuserUnset", DeploymentTerminalReason::RunuserUnset),
+        ("NixEnvUnset", DeploymentTerminalReason::NixEnvUnset),
+        (
+            "HomeActivationsPathUnset",
+            DeploymentTerminalReason::HomeActivationsPathUnset,
+        ),
+        (
+            "HomeActivationFailed",
+            DeploymentTerminalReason::HomeActivationFailed,
+        ),
+        (
+            "HomeActivationsUnreadable",
+            DeploymentTerminalReason::HomeActivationsUnreadable,
+        ),
+    ] {
+        let read = Potential::<DeploymentTerminalReason>::from(name.to_owned())
+            .actualize(&mut budget())
+            .expect("read the terminal reason by its name");
+        assert_eq!(read, reason);
+        let printed = reason.datomize(vec![]).protosize().textualize();
+        assert_eq!(printed.trim(), name);
+    }
+}
+
+#[test]
+fn terminal_reasons_keep_their_archived_discriminants() {
+    use signal_lojix::DeploymentTerminalReason;
+
+    type ArchiveError = rkyv::rancor::Error;
+    let reasons = [
+        DeploymentTerminalReason::NodeUnknown,
+        DeploymentTerminalReason::FlakeReferenceMalformed,
+        DeploymentTerminalReason::ProposalSourceUnreachable,
+        DeploymentTerminalReason::DeploymentInFlight,
+        DeploymentTerminalReason::InvalidDeploymentRouting,
+        DeploymentTerminalReason::UnsupportedDeployAction,
+        DeploymentTerminalReason::InternalError,
+        DeploymentTerminalReason::ClusterUnknown,
+        DeploymentTerminalReason::ActivationFailed,
+        DeploymentTerminalReason::BuilderUnreachable,
+        DeploymentTerminalReason::SubstituterUnreachable,
+        DeploymentTerminalReason::EvaluationFailed,
+        DeploymentTerminalReason::BuildFailed,
+        DeploymentTerminalReason::ClosureCopyFailed,
+        DeploymentTerminalReason::UnknownEnvironment,
+        DeploymentTerminalReason::EnvironmentLive,
+        DeploymentTerminalReason::EnvironmentPinned,
+        DeploymentTerminalReason::EnvironmentRetirementFailed,
+        DeploymentTerminalReason::LoginctlUnset,
+        DeploymentTerminalReason::SystemdRunUnset,
+        DeploymentTerminalReason::BashUnset,
+        DeploymentTerminalReason::SystemctlUnset,
+        DeploymentTerminalReason::RunuserUnset,
+        DeploymentTerminalReason::NixEnvUnset,
+        DeploymentTerminalReason::HomeActivationsPathUnset,
+        DeploymentTerminalReason::HomeActivationFailed,
+        DeploymentTerminalReason::HomeActivationsUnreadable,
+    ];
+    for (index, reason) in reasons.iter().enumerate() {
+        let bytes = rkyv::to_bytes::<ArchiveError>(reason).expect("archive a terminal reason");
+        assert_eq!(bytes.as_slice(), [index as u8], "{reason:?} keeps its tag");
+    }
+    let bash = rkyv::to_bytes::<ArchiveError>(&DeploymentTerminalReason::BashUnset)
+        .expect("archive BashUnset");
+    assert_eq!(bash.as_slice(), [20]);
+    let last = rkyv::to_bytes::<ArchiveError>(&DeploymentTerminalReason::HomeActivationsUnreadable)
+        .expect("archive HomeActivationsUnreadable");
+    assert_eq!(last.as_slice(), [26]);
+}
+
+#[test]
+fn a_generation_carrying_its_deployment_environment_crosses_peer_bytes() {
+    use signal_lojix::{
+        ActivationEffect, ClosurePath, CommitSequence, DatabaseMarker, DeploymentEnvironment,
+        DeploymentIdentifier, Generation, GenerationArtifact, GenerationIdentifier,
+        GenerationListing, GenerationSlot, StateDigest, UserName,
+    };
+
+    let response = Output::GenerationsQueried(GenerationListing {
+        generation_vector: vec![Generation {
+            generation_identifier: GenerationIdentifier(8),
+            deployment_identifier: DeploymentIdentifier(5),
+            cluster_name: ClusterName("goldragon".into()),
+            node_name: NodeName("ouranos".into()),
+            deployment_environment: DeploymentEnvironment::UserEnvironment(UserName("li".into())),
+            generation_artifact: GenerationArtifact::UserEnvironment,
+            activation_effect: ActivationEffect::LiveActivation,
+            generation_slot: GenerationSlot::Current,
+            closure_path_option: Some(ClosurePath("/nix/store/x-home-manager-generation".into())),
+            immutable_revision_option: None,
+        }],
+        deployment_record_vector: vec![],
+        deployment_homes_vector: vec![],
+        database_marker: DatabaseMarker {
+            commit_sequence: CommitSequence(3),
+            state_digest: StateDigest(6),
+        },
+    });
+    let sent = response.signalize().expect("signalize generation");
+    let received = Signal::<Output>::from(sent.bytes().to_vec());
+    assert_eq!(received.restore().expect("restore generation"), response);
+
+    #[cfg(feature = "datom")]
+    {
+        use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+        use protos::{Protosizable, ReaderBudget, Textualizable};
+
+        let rendered = response.clone().datomize(vec![]).protosize().textualize();
+        assert!(
+            rendered.contains("UserEnvironment.li"),
+            "the generation names its environment: {rendered}"
+        );
+        let restored = Potential::<Output>::from(rendered)
+            .actualize(&mut Budget {
+                remaining: 4_096,
+                reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+                depth: 0,
+                maximum_depth: 256,
+            })
+            .expect("restore generation");
+        assert_eq!(restored, response);
+    }
 }
