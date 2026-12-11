@@ -1,3 +1,16 @@
+# 0.14.0 to 0.14.1
+
+The ordinary Signal contract now uses the canonical paired input/output order:
+each operation and its successful answer have the same ordinal, followed by rejection
+reasons and the deployment-phase reaction. Query is split into generation,
+test-run, and event-log inputs; watch operations have distinct answers. The
+contract adds `StoreUnreadable` for unreadable stores and the three terminal
+tool reasons `LoginctlUnset`, `SystemdRunUnset`, and `BashUnset`. The generated
+contract is rebuilt with Ethos Zero 36 while retaining rooted Horizon imports,
+vector heads, and distinct admission, transition, and terminal markers.
+The operation and response discriminants changed: move clients and daemon
+together; an old reader may interpret an ordinal as a different case.
+
 # 0.13.2 to 0.14.0
 
 Onto Ethos Zero 36.0.0, Datom Codec 0.40.0, Protos 0.37.0, Signal 13.0.0 and

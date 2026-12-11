@@ -1,12 +1,13 @@
 use signal::{ByteViewable, Restorable, Signal, Signalizable};
 use signal_lojix::{
-    ClusterName, ConfigurationReceipt, DaemonHost, Input, LojixNexusConfiguration,
-    MetaConfigureOccurred, NodeName, NodeSelector, OrdinarySocketMode, OrdinarySocketPath, Output,
-    OwnerSocketMode, OwnerSocketPath, Selection, StateDirectoryPath, TestDefaultsChoice,
+    ClusterName, ConfigurationReceipt, DaemonHost, GenerationSelection, Input,
+    LojixNexusConfiguration, MetaConfigureOccurred, NodeName, NodeSelector, OrdinarySocketMode,
+    OrdinarySocketPath, Output, OwnerSocketMode, OwnerSocketPath, StateDirectoryPath,
+    TestDefaultsChoice,
 };
 
 fn node_selection() -> Input {
-    Input::Query(Selection::ByNode(NodeSelector {
+    Input::QueryGenerations(GenerationSelection::ByNode(NodeSelector {
         cluster_name: ClusterName("production.eu".into()),
         node_name: NodeName(".state/cache".into()),
         requested_generation_artifact_option: None,
@@ -439,7 +440,7 @@ fn retirement_deployment_response() -> Output {
             },
         )
         .collect();
-    Output::Queried(GenerationListing {
+    Output::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: records,
         database_marker: marker,
@@ -471,7 +472,7 @@ fn failed_deployment_response() -> Output {
         commit_sequence: CommitSequence(9),
         state_digest: StateDigest(17),
     };
-    Output::Queried(GenerationListing {
+    Output::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: vec![DeploymentRecord {
             deployment_identifier: DeploymentIdentifier(190),
@@ -537,7 +538,7 @@ fn failed_closure_copy_response() -> Output {
         commit_sequence: CommitSequence(31),
         state_digest: StateDigest(44),
     };
-    Output::Queried(GenerationListing {
+    Output::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: vec![DeploymentRecord {
             deployment_identifier: DeploymentIdentifier(212),
@@ -830,7 +831,7 @@ fn a_marker_reads_and_prints_as_before() {
 }
 
 fn failed_deployment_record() -> signal_lojix::DeploymentRecord {
-    let Output::Queried(listing) = failed_deployment_response() else {
+    let Output::GenerationsQueried(listing) = failed_deployment_response() else {
         unreachable!("the fixture is a queried generation listing")
     };
     listing
@@ -885,4 +886,82 @@ fn distinct_record_markers_preserve_the_archived_old_alias_layout() {
     let new_bytes =
         rkyv::to_bytes::<ArchiveError>(&current).expect("archive distinct-marker holder");
     assert_eq!(new_bytes.as_slice(), old_bytes.as_slice());
+}
+
+#[test]
+fn each_query_variation_is_an_input_of_its_own_and_crosses_peer_bytes() {
+    use signal_lojix::{DeploymentLookup, EventLogRange, GenerationLookup, TestRunLookup};
+
+    for query in [
+        node_selection(),
+        Input::QueryGenerations(GenerationSelection::ByDeployment(DeploymentLookup {
+            deployment_identifier: signal_lojix::DeploymentIdentifier(13),
+        })),
+        Input::QueryGenerations(GenerationSelection::ByGeneration(GenerationLookup {
+            generation_identifier: signal_lojix::GenerationIdentifier(42),
+        })),
+        Input::QueryTestRuns(TestRunLookup {
+            cluster_name: ClusterName("goldragon".into()),
+            node_name: NodeName("ouranos".into()),
+            test_run_identifier_option: None,
+        }),
+        Input::QueryEventLog(EventLogRange {
+            first_event_log_position: signal_lojix::EventLogPosition(0),
+            second_event_log_position: signal_lojix::EventLogPosition(18),
+        }),
+    ] {
+        let sent = query.signalize().expect("signalize query variation");
+        let received = Signal::<Input>::from(sent.bytes().to_vec());
+        assert_eq!(received.restore().expect("restore query variation"), query);
+    }
+}
+
+fn unreadable_store_rejection() -> Output {
+    use signal_lojix::{DatabaseMarker, QueryRejectionReason, RejectedQuery};
+
+    Output::QueryRejected(RejectedQuery {
+        query_rejection_reason: QueryRejectionReason::StoreUnreadable,
+        database_marker: DatabaseMarker {
+            commit_sequence: signal_lojix::CommitSequence(9),
+            state_digest: signal_lojix::StateDigest(4),
+        },
+    })
+}
+
+#[test]
+fn an_unreadable_store_is_its_own_query_rejection_across_peer_bytes() {
+    let response = unreadable_store_rejection();
+    let sent = response
+        .signalize()
+        .expect("signalize unreadable-store rejection");
+    let received = Signal::<Output>::from(sent.bytes().to_vec());
+    assert_eq!(
+        received
+            .restore()
+            .expect("restore unreadable-store rejection"),
+        response
+    );
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn an_unreadable_store_rejection_names_itself_in_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let response = unreadable_store_rejection();
+    let rendered = response.clone().datomize(vec![]).protosize().textualize();
+    assert!(
+        rendered.contains("QueryRejected") && rendered.contains("StoreUnreadable"),
+        "an unreadable store names itself: {rendered}"
+    );
+    let restored = Potential::<Output>::from(rendered)
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("restore unreadable-store rejection");
+    assert_eq!(restored, response);
 }

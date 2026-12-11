@@ -774,6 +774,7 @@ pub enum QueryRejectionReason {
     EventLogPositionOutOfRange,
     GenerationUnknown,
     NodeUnknown,
+    StoreUnreadable,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -937,6 +938,9 @@ pub enum DeploymentTerminalReason {
     EnvironmentLive,
     EnvironmentPinned,
     EnvironmentRetirementFailed,
+    LoginctlUnset,
+    SystemdRunUnset,
+    BashUnset,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -944,12 +948,10 @@ pub enum DeploymentTerminalReason {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub enum Selection {
+pub enum GenerationSelection {
     ByNode(NodeSelector),
-    ByTestRun(TestRunLookup),
     ByDeployment(DeploymentLookup),
     ByGeneration(GenerationLookup),
-    ByEventLog(EventLogRange),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1033,7 +1035,9 @@ pub struct DetailTruncated(pub bool);
 pub enum Input {
     Configure(LojixNexusConfiguration),
     WatchDeployments(DeploymentWatch),
-    Query(Selection),
+    QueryGenerations(GenerationSelection),
+    QueryTestRuns(TestRunLookup),
+    QueryEventLog(EventLogRange),
     WatchCacheRetention(CacheRetentionWatch),
     Unwatch(SubscriptionClose),
 }
@@ -1045,15 +1049,16 @@ pub enum Input {
 )]
 pub enum Output {
     Configured(ConfigurationReceipt),
-    ConfigurationRejected(ConfigurationRejection),
+    DeploymentsWatched(SubscriptionOpened),
+    GenerationsQueried(GenerationListing),
     TestRunsQueried(TestRunListing),
-    UnwatchRejected(RejectedUnwatch),
-    QueryRejected(RejectedQuery),
-    Watching(SubscriptionOpened),
-    Queried(GenerationListing),
-    DeploymentEventsQueried(EventLogPage),
+    EventLogQueried(EventLogPage),
+    CacheRetentionWatched(SubscriptionOpened),
     Unwatched(SubscriptionClosed),
+    ConfigurationRejected(ConfigurationRejection),
     WatchRejected(RejectedWatch),
+    QueryRejected(RejectedQuery),
+    UnwatchRejected(RejectedUnwatch),
     DeploymentPhaseObserved(DeploymentPhaseEvent),
 }
 #[rustfmt::skip]
@@ -1066,19 +1071,27 @@ pub trait Answering {
     fn watch_deployments(
         &self,
         deployment_watch: &DeploymentWatch,
-    ) -> core::result::Result<ConfigurationRejection, Output>;
-    fn query(
+    ) -> core::result::Result<SubscriptionOpened, Output>;
+    fn query_generations(
         &self,
-        selection: &Selection,
+        generation_selection: &GenerationSelection,
+    ) -> core::result::Result<GenerationListing, Output>;
+    fn query_test_runs(
+        &self,
+        test_run_lookup: &TestRunLookup,
     ) -> core::result::Result<TestRunListing, Output>;
+    fn query_event_log(
+        &self,
+        event_log_range: &EventLogRange,
+    ) -> core::result::Result<EventLogPage, Output>;
     fn watch_cache_retention(
         &self,
         cache_retention_watch: &CacheRetentionWatch,
-    ) -> core::result::Result<RejectedUnwatch, Output>;
+    ) -> core::result::Result<SubscriptionOpened, Output>;
     fn unwatch(
         &self,
         subscription_close: &SubscriptionClose,
-    ) -> core::result::Result<RejectedQuery, Output>;
+    ) -> core::result::Result<SubscriptionClosed, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -1098,22 +1111,30 @@ impl Answerable for Input {
             Input::WatchDeployments(carried) => {
                 nexus
                     .watch_deployments(carried)
-                    .map_or_else(|refusal| refusal, Output::ConfigurationRejected)
+                    .map_or_else(|refusal| refusal, Output::DeploymentsWatched)
             }
-            Input::Query(carried) => {
+            Input::QueryGenerations(carried) => {
                 nexus
-                    .query(carried)
+                    .query_generations(carried)
+                    .map_or_else(|refusal| refusal, Output::GenerationsQueried)
+            }
+            Input::QueryTestRuns(carried) => {
+                nexus
+                    .query_test_runs(carried)
                     .map_or_else(|refusal| refusal, Output::TestRunsQueried)
+            }
+            Input::QueryEventLog(carried) => {
+                nexus
+                    .query_event_log(carried)
+                    .map_or_else(|refusal| refusal, Output::EventLogQueried)
             }
             Input::WatchCacheRetention(carried) => {
                 nexus
                     .watch_cache_retention(carried)
-                    .map_or_else(|refusal| refusal, Output::UnwatchRejected)
+                    .map_or_else(|refusal| refusal, Output::CacheRetentionWatched)
             }
             Input::Unwatch(carried) => {
-                nexus
-                    .unwatch(carried)
-                    .map_or_else(|refusal| refusal, Output::QueryRejected)
+                nexus.unwatch(carried).map_or_else(|refusal| refusal, Output::Unwatched)
             }
         }
     }
