@@ -1,6 +1,6 @@
 [package]
 name = "signal-lojix"
-version = "0.13.3"
+version = "0.13.4"
 edition = "2024"
 rust-version = "1.89"
 description = "Ordinary Signal contract for the Lojix deployment Nexus."

@@ -5,20 +5,23 @@ Signal
 
 [ Configure.LojixNexusConfiguration
   WatchDeployments.DeploymentWatch
-  Query.Selection
+  QueryGenerations.GenerationSelection
+  QueryTestRuns.TestRunLookup
+  QueryEventLog.EventLogRange
   WatchCacheRetention.CacheRetentionWatch
   Unwatch.SubscriptionClose ]
 
 [ Configured.ConfigurationReceipt
-  ConfigurationRejected.ConfigurationRejection
+  DeploymentsWatched.SubscriptionOpened
+  GenerationsQueried.GenerationListing
   TestRunsQueried.TestRunListing
-  UnwatchRejected.RejectedUnwatch
-  QueryRejected.RejectedQuery
-  Watching.SubscriptionOpened
-  Queried.GenerationListing
-  DeploymentEventsQueried.EventLogPage
+  EventLogQueried.EventLogPage
+  CacheRetentionWatched.SubscriptionOpened
   Unwatched.SubscriptionClosed
+  ConfigurationRejected.ConfigurationRejection
   WatchRejected.RejectedWatch
+  QueryRejected.RejectedQuery
+  UnwatchRejected.RejectedUnwatch
   DeploymentPhaseObserved.DeploymentPhaseEvent ]
 
 [ OrdinarySocketPath.String
@@ -96,7 +99,7 @@ Signal
   SubscriptionClosed.{ SubscriptionToken }
   TestMode.[ Hermetic Live ]
   StateDigest.Integer
-  QueryRejectionReason.[ MalformedSelector EventLogPositionOutOfRange GenerationUnknown NodeUnknown ]
+  QueryRejectionReason.[ MalformedSelector EventLogPositionOutOfRange GenerationUnknown NodeUnknown StoreUnreadable ]
   NixStoreUri.String
   TestRunListing.{ Vector<TestRunRecord> DatabaseMarker }
   DeploymentTerminal.[ Succeeded Failed.DeploymentFailure Rejected.DeploymentTerminalReason ]
@@ -113,7 +116,7 @@ Signal
   DeploymentFailureStage.[ Build Eval MaterializeHorizon Daemon Activate CopyClosure Admission FlakeAuth ]
   FlakeReference.String
   DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed LoginctlUnset SystemdRunUnset BashUnset ]
-  Selection.[ ByNode.NodeSelector ByTestRun.TestRunLookup ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ByEventLog.EventLogRange ]
+  GenerationSelection.[ ByNode.NodeSelector ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ]
   RequestedGenerationArtifact.[ UserEnvironment CompleteHost BaseHost ]
   NodeSelector.{ ClusterName NodeName Option<RequestedGenerationArtifact> }
   DeploymentOutputSelector.{ FlakeAttribute }

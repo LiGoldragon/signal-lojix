@@ -1,3 +1,46 @@
+# 0.13.3 to 0.13.4
+
+The Signal pairs: each input is answered by the output in its own place, and the
+refusals and the reaction come after them (mkm6, from vision:ethos-roots:0 and
+vision:nexus:0). Query, which had three success shapes, is split into three
+inputs, one for each shape, and each watch has an answer of its own.
+
+| Input | Its answer |
+|---|---|
+| `Configure.LojixNexusConfiguration` | `Configured.ConfigurationReceipt` |
+| `WatchDeployments.DeploymentWatch` | `DeploymentsWatched.SubscriptionOpened` |
+| `QueryGenerations.GenerationSelection` | `GenerationsQueried.GenerationListing` |
+| `QueryTestRuns.TestRunLookup` | `TestRunsQueried.TestRunListing` |
+| `QueryEventLog.EventLogRange` | `EventLogQueried.EventLogPage` |
+| `WatchCacheRetention.CacheRetentionWatch` | `CacheRetentionWatched.SubscriptionOpened` |
+| `Unwatch.SubscriptionClose` | `Unwatched.SubscriptionClosed` |
+
+After them: `ConfigurationRejected`, `WatchRejected`, `QueryRejected`,
+`UnwatchRejected`, and the reaction `DeploymentPhaseObserved`.
+
+`GenerationSelection.[ ByNode ByDeployment ByGeneration ]` replaces
+`Selection`. `ByTestRun` and `ByEventLog` are now inputs of their own.
+
+The operator's text changes:
+
+| Before | Now |
+|---|---|
+| `Query.ByNode.{ c n None }` | `QueryGenerations.ByNode.{ c n None }` |
+| `Query.ByDeployment.{ 13 }` | `QueryGenerations.ByDeployment.{ 13 }` |
+| `Query.ByGeneration.{ 42 }` | `QueryGenerations.ByGeneration.{ 42 }` |
+| `Query.ByTestRun.{ c n None }` | `QueryTestRuns.{ c n None }` |
+| `Query.ByEventLog.{ 0 0 }` | `QueryEventLog.{ 0 0 }` |
+| `Queried.` | `GenerationsQueried.` |
+| `DeploymentEventsQueried.` | `EventLogQueried.` |
+| `Watching.` | `DeploymentsWatched.` or `CacheRetentionWatched.` |
+
+`QueryRejectionReason` gains `StoreUnreadable`, appended: a store that cannot
+be read is refused by that reason, not by `EventLogPositionOutOfRange`. No
+stored record holds a query rejection.
+
+Input and output discriminants change, so this is a wire change. Peers and
+every text that names these heads move together.
+
 # 0.13.2 to 0.13.3
 
 `DeploymentTerminalReason` gains three unit variants, appended:

@@ -475,6 +475,7 @@ pub enum QueryRejectionReason {
     EventLogPositionOutOfRange,
     GenerationUnknown,
     NodeUnknown,
+    StoreUnreadable,
 }
 #[rustfmt::skip]
 pub type NixStoreUri = String;
@@ -581,12 +582,10 @@ pub enum DeploymentTerminalReason {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub enum Selection {
+pub enum GenerationSelection {
     ByNode(NodeSelector),
-    ByTestRun(TestRunLookup),
     ByDeployment(DeploymentLookup),
     ByGeneration(GenerationLookup),
-    ByEventLog(EventLogRange),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -647,7 +646,9 @@ pub type DetailTruncated = bool;
 pub enum Query {
     Configure(LojixNexusConfiguration),
     WatchDeployments(DeploymentWatch),
-    Query(Selection),
+    QueryGenerations(GenerationSelection),
+    QueryTestRuns(TestRunLookup),
+    QueryEventLog(EventLogRange),
     WatchCacheRetention(CacheRetentionWatch),
     Unwatch(SubscriptionClose),
 }
@@ -656,14 +657,15 @@ pub enum Query {
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Response {
     Configured(ConfigurationReceipt),
-    ConfigurationRejected(ConfigurationRejection),
+    DeploymentsWatched(SubscriptionOpened),
+    GenerationsQueried(GenerationListing),
     TestRunsQueried(TestRunListing),
-    UnwatchRejected(RejectedUnwatch),
-    QueryRejected(RejectedQuery),
-    Watching(SubscriptionOpened),
-    Queried(GenerationListing),
-    DeploymentEventsQueried(EventLogPage),
+    EventLogQueried(EventLogPage),
+    CacheRetentionWatched(SubscriptionOpened),
     Unwatched(SubscriptionClosed),
+    ConfigurationRejected(ConfigurationRejection),
     WatchRejected(RejectedWatch),
+    QueryRejected(RejectedQuery),
+    UnwatchRejected(RejectedUnwatch),
     DeploymentPhaseObserved(DeploymentPhaseEvent),
 }

@@ -1,11 +1,11 @@
 use signal::{ByteViewable, Restorable, Signal, Signalizable};
 use signal_lojix::{
-    ConfigurationReceipt, LojixNexusConfiguration, NodeSelector, Query, Response, Selection,
-    TestDefaultsChoice,
+    ConfigurationReceipt, GenerationSelection, LojixNexusConfiguration, NodeSelector, Query,
+    Response, TestDefaultsChoice,
 };
 
 fn node_selection() -> Query {
-    Query::Query(Selection::ByNode(NodeSelector {
+    Query::QueryGenerations(GenerationSelection::ByNode(NodeSelector {
         cluster_name: "production.eu".into(),
         node_name: ".state/cache".into(),
         requested_generation_artifact_option: None,
@@ -413,7 +413,7 @@ fn retirement_deployment_response() -> Response {
             },
         )
         .collect();
-    Response::Queried(GenerationListing {
+    Response::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: records,
         database_marker: marker,
@@ -435,7 +435,7 @@ fn failed_deployment_response() -> Response {
         commit_sequence: 9,
         state_digest: 17,
     };
-    Response::Queried(GenerationListing {
+    Response::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: vec![DeploymentRecord {
             deployment_identifier: 190,
@@ -491,7 +491,7 @@ fn failed_closure_copy_response() -> Response {
         commit_sequence: 31,
         state_digest: 44,
     };
-    Response::Queried(GenerationListing {
+    Response::GenerationsQueried(GenerationListing {
         generation_vector: vec![],
         deployment_record_vector: vec![DeploymentRecord {
             deployment_identifier: 212,
@@ -655,4 +655,82 @@ fn horizon_0_23_capabilities_in_test_defaults_cross_archive_and_datom() {
         }
     }
     assert_horizon_definition_crosses_archive_and_datom(definition);
+}
+
+#[test]
+fn each_query_variation_is_an_input_of_its_own_and_crosses_peer_bytes() {
+    use signal_lojix::{DeploymentLookup, EventLogRange, GenerationLookup, TestRunLookup};
+
+    for query in [
+        node_selection(),
+        Query::QueryGenerations(GenerationSelection::ByDeployment(DeploymentLookup {
+            deployment_identifier: 13,
+        })),
+        Query::QueryGenerations(GenerationSelection::ByGeneration(GenerationLookup {
+            generation_identifier: 42,
+        })),
+        Query::QueryTestRuns(TestRunLookup {
+            cluster_name: "goldragon".into(),
+            node_name: "ouranos".into(),
+            test_run_identifier_option: None,
+        }),
+        Query::QueryEventLog(EventLogRange {
+            first_event_log_position: 0,
+            second_event_log_position: 18,
+        }),
+    ] {
+        let sent = query.signalize().expect("signalize query variation");
+        let received = Signal::<Query>::from(sent.bytes().to_vec());
+        assert_eq!(received.restore().expect("restore query variation"), query);
+    }
+}
+
+fn unreadable_store_rejection() -> Response {
+    use signal_lojix::{DatabaseMarker, QueryRejectionReason, RejectedQuery};
+
+    Response::QueryRejected(RejectedQuery {
+        query_rejection_reason: QueryRejectionReason::StoreUnreadable,
+        database_marker: DatabaseMarker {
+            commit_sequence: 9,
+            state_digest: 4,
+        },
+    })
+}
+
+#[test]
+fn an_unreadable_store_is_its_own_query_rejection_across_peer_bytes() {
+    let response = unreadable_store_rejection();
+    let sent = response
+        .signalize()
+        .expect("signalize unreadable-store rejection");
+    let received = Signal::<Response>::from(sent.bytes().to_vec());
+    assert_eq!(
+        received
+            .restore()
+            .expect("restore unreadable-store rejection"),
+        response
+    );
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn an_unreadable_store_rejection_names_itself_in_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let response = unreadable_store_rejection();
+    let rendered = response.clone().datomize(vec![]).protosize().textualize();
+    assert!(
+        rendered.contains("QueryRejected") && rendered.contains("StoreUnreadable"),
+        "an unreadable store names itself: {rendered}"
+    );
+    let restored = Potential::<Response>::from(rendered)
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget { remaining: 4_096 },
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("restore unreadable-store rejection");
+    assert_eq!(restored, response);
 }
