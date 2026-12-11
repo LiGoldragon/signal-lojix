@@ -1,3 +1,22 @@
+# 0.13.4 to 0.13.5
+
+A query whose store cannot say which commit it stands at is refused without a
+marker (fzvh). `RejectedQuery` was one shape, a reason and the marker; it is now
+two:
+
+| Refusal | Text |
+|---|---|
+| a reason, at the marker the store reported | `QueryRejected.Marked.{ StoreUnreadable { 9 4 } }` |
+| the commit sequence itself unreadable | `QueryRejected.CommitSequenceUnreadable` |
+
+`MarkedQueryRejection.{ QueryRejectionReason DatabaseMarker }` carries what
+`RejectedQuery` carried. `CommitSequenceUnreadable` carries nothing: a marker
+the store could not read is not reported, and none is made up.
+
+The `QueryRejected` payload changes shape, so this is a wire change. Peers, and
+every text that reads a query refusal, move together. No stored record holds a
+query rejection.
+
 # 0.13.3 to 0.13.4
 
 The Signal pairs: each input is answered by the output in its own place, and the

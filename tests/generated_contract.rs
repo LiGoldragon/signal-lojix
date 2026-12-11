@@ -686,15 +686,15 @@ fn each_query_variation_is_an_input_of_its_own_and_crosses_peer_bytes() {
 }
 
 fn unreadable_store_rejection() -> Response {
-    use signal_lojix::{DatabaseMarker, QueryRejectionReason, RejectedQuery};
+    use signal_lojix::{DatabaseMarker, MarkedQueryRejection, QueryRejectionReason, RejectedQuery};
 
-    Response::QueryRejected(RejectedQuery {
+    Response::QueryRejected(RejectedQuery::Marked(MarkedQueryRejection {
         query_rejection_reason: QueryRejectionReason::StoreUnreadable,
         database_marker: DatabaseMarker {
             commit_sequence: 9,
             state_digest: 4,
         },
-    })
+    }))
 }
 
 #[test]
@@ -721,7 +721,7 @@ fn an_unreadable_store_rejection_names_itself_in_datom() {
     let response = unreadable_store_rejection();
     let rendered = response.clone().datomize(vec![]).protosize().textualize();
     assert!(
-        rendered.contains("QueryRejected") && rendered.contains("StoreUnreadable"),
+        rendered.contains("QueryRejected.Marked") && rendered.contains("StoreUnreadable"),
         "an unreadable store names itself: {rendered}"
     );
     let restored = Potential::<Response>::from(rendered)
@@ -732,5 +732,44 @@ fn an_unreadable_store_rejection_names_itself_in_datom() {
             maximum_depth: 256,
         })
         .expect("restore unreadable-store rejection");
+    assert_eq!(restored, response);
+}
+
+fn unreadable_commit_sequence_rejection() -> Response {
+    Response::QueryRejected(signal_lojix::RejectedQuery::CommitSequenceUnreadable)
+}
+
+#[test]
+fn an_unreadable_commit_sequence_is_its_own_query_rejection_across_peer_bytes() {
+    let response = unreadable_commit_sequence_rejection();
+    let sent = response
+        .signalize()
+        .expect("signalize unreadable-commit-sequence rejection");
+    let received = Signal::<Response>::from(sent.bytes().to_vec());
+    assert_eq!(
+        received
+            .restore()
+            .expect("restore unreadable-commit-sequence rejection"),
+        response
+    );
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn an_unreadable_commit_sequence_rejection_carries_no_marker_in_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let response = unreadable_commit_sequence_rejection();
+    let rendered = response.clone().datomize(vec![]).protosize().textualize();
+    assert_eq!(rendered.trim(), "QueryRejected.CommitSequenceUnreadable");
+    let restored = Potential::<Response>::from(rendered)
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget { remaining: 4_096 },
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("restore unreadable-commit-sequence rejection");
     assert_eq!(restored, response);
 }
