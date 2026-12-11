@@ -1,7 +1,7 @@
 # signal-lojix architecture
 
 `ethos/signal.ethos` is the sole structural authority. Ethos Zero generates
-all contract types, including the `Query` and `Response` roots. Build-time
+all contract types, including the `Input` and `Output` roots. Build-time
 freshness prevents handwritten generated Rust.
 
 The default crate contains only rkyv contract support. `Signal<T>` carries raw
