@@ -11,7 +11,7 @@ they sit beside: `{ 5 7 }`.
 
 **Dispatch:** each successful output is paired with its input by position.
 For example, `WatchDeployments` receives `DeploymentsWatched`; refusals and
-the deployment-phase reaction follow the paired outputs. Horizon 0.26
+the deployment-phase reaction follow the paired outputs. Horizon 0.27
 changes the definition carried by `Configure`, not those positions.
 See [UPGRADES.md](UPGRADES.md) for the client and daemon compatibility boundary.
 

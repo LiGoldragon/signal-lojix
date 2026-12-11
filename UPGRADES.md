@@ -1,3 +1,14 @@
+# 0.15.0 to 0.16.0
+
+Horizon 0.27.0 (`e71cade16e257478f990919beac0efd5b3b1c1e0`) moves all installed parts
+to individual machines; model identities no longer list them. Each machine's
+parts vector is followed by an optional declared processor family. The nested
+hardware fix enum also changes. This is a different positional Datom and rkyv
+layout, not a change to Lojix operation heads, order, or refusal reasons.
+Use the ordinary client, owner client and daemon of the same release.
+Horizon 0.25 and 0.26 were staged only; production moves from 0.24 directly
+to 0.27, without reading either preview as a production writer.
+
 # 0.14.1 to 0.15.0
 
 This contract embeds Horizon 0.26.0 (`a43bb0d8c112d20c5dae5c50e78830bb783c3dd9`).
