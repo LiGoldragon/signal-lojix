@@ -1,3 +1,8 @@
+# 0.13.6 — Horizon 0.23.3 on the 0.13.2 contract
+
+The ordinary requests and outcomes are unchanged. Typed Horizon data uses
+the same revision as the Lojix materializer and owner client.
+
 # 0.13.1 to 0.13.2
 
 Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`). The ordinary
