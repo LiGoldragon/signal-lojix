@@ -1,3 +1,11 @@
+# 0.17.0 to 0.17.1
+
+Horizon 0.28.0 (`2d23e341`) removes the retired Intel throttling fix from
+the hardware vocabulary. Use matched clients and Nexus with this Horizon;
+older hardware definitions are interpreted before they enter a new Matrix.
+The Home activation reports and operation layouts introduced in 0.17.0
+are unchanged.
+
 # 0.16.2 to 0.17.0
 
 Lojix 0.30 activates the Homes a system closure embeds (j24k part 2), and the
