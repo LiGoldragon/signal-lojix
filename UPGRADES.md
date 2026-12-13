@@ -1,3 +1,8 @@
+# 0.16.3
+
+Use Horizon 0.28.0 for the shared Horizon definition. The ordinary
+request heads and positional fields are unchanged.
+
 # 0.16.1 to 0.16.2
 
 The type of a system closure's `home-activations.datom` is added (j24k):
