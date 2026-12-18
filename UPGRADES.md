@@ -1,3 +1,9 @@
+# 0.13.7 to 0.13.8 — Horizon 0.23.4
+
+Pin Horizon 0.23.4 (`b9ee4bc56d0120a95fc8d139419dbd1a207c8e4a`), which appends the payload-less
+`NodeCapability::HardwareMediaOnly`. The ordinary requests and outcomes are
+unchanged. Move the daemon and clients together.
+
 # 0.13.6 to 0.13.7
 
 The deploy activation backend tag zero is reserved; its old Datom name
