@@ -1,8 +1,8 @@
-# 0.13.7 to 0.13.8 — Horizon 0.23.4
+# 0.13.8 to 0.13.9
 
-Pin Horizon 0.23.4 (`b9ee4bc56d0120a95fc8d139419dbd1a207c8e4a`), which appends the payload-less
-`NodeCapability::HardwareMediaOnly`. The ordinary requests and outcomes are
-unchanged. Move the daemon and clients together.
+Horizon returns to 0.23.3 (`983976d4`), the revision Lojix and its
+owner contract use. 0.13.8 pinned Horizon 0.23.4 for a node capability
+that was dropped before any consumer took it.
 
 # 0.13.6 to 0.13.7
 
