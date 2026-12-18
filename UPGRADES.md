@@ -1,3 +1,10 @@
+# 0.13.6 to 0.13.7
+
+The deploy activation backend tag zero is reserved; its old Datom name
+`HomeManagerNixProfileV1` is no longer accepted. `NixosSystemdBootV1`
+retains tag one and its existing Datom spelling. Ordinary observations,
+including historical user-environment deployment records, are unchanged.
+
 # 0.13.6 — Horizon 0.23.3 on the 0.13.2 contract
 
 The ordinary requests and outcomes are unchanged. Typed Horizon data uses

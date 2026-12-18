@@ -80,7 +80,8 @@ Signal
   TestExecutionProfile.{ TestMode NixSystem DeploymentOutputSelector Option<DeploymentTransport> }
   SubscriptionOpened.{ SubscriptionToken CommitSequence }
   WatchRejectionReason.[ MalformedWatch SubscriptionLimitReached StreamUnavailable ]
-  ActivationBackend.[ HomeManagerNixProfileV1 NixosSystemdBootV1 ]
+  ; Tag zero remains reserved so existing Host submissions retain their wire layout.
+  ActivationBackend.[ ReservedActivationBackend NixosSystemdBootV1 ]
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
   RejectedUnwatch.{ UnwatchRejectionReason SubscriptionToken }
   EventLogPage.{ Vector<DeploymentPhaseEvent> Vector<CacheRetentionTransitionEvent> DatabaseMarker }

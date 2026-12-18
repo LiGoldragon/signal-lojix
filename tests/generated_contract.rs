@@ -644,9 +644,7 @@ fn horizon_0_23_capabilities_in_test_defaults_cross_archive_and_datom() {
                 limit: 80,
                 full_every: 30,
             }),
-            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter {
-                media_center_startup: horizon_lib::MediaCenterStartup::ByHand,
-            }),
+            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter::Auxiliary),
         ]);
     for user in &mut definition.cluster_definition.users {
         for key in &mut user.user_pub_key_vector {
