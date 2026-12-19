@@ -1,24 +1,27 @@
 ; Ordinary Lojix query and observation contract.
 Signal
 
-[ horizon_lib:[ HorizonDefinition ] ]
+[ :horizon_lib:[ HorizonDefinition ] ]
 
 [ Configure.LojixNexusConfiguration
   WatchDeployments.DeploymentWatch
-  Query.Selection
+  QueryGenerations.GenerationSelection
+  QueryTestRuns.TestRunLookup
+  QueryEventLog.EventLogRange
   WatchCacheRetention.CacheRetentionWatch
   Unwatch.SubscriptionClose ]
 
 [ Configured.ConfigurationReceipt
-  ConfigurationRejected.ConfigurationRejection
+  DeploymentsWatched.SubscriptionOpened
+  GenerationsQueried.GenerationListing
   TestRunsQueried.TestRunListing
-  UnwatchRejected.RejectedUnwatch
-  QueryRejected.RejectedQuery
-  Watching.SubscriptionOpened
-  Queried.GenerationListing
-  DeploymentEventsQueried.EventLogPage
+  EventLogQueried.EventLogPage
+  CacheRetentionWatched.SubscriptionOpened
   Unwatched.SubscriptionClosed
+  ConfigurationRejected.ConfigurationRejection
   WatchRejected.RejectedWatch
+  QueryRejected.RejectedQuery
+  UnwatchRejected.RejectedUnwatch
   DeploymentPhaseObserved.DeploymentPhaseEvent ]
 
 [ OrdinarySocketPath.String
@@ -45,7 +48,8 @@ Signal
   SecretsInput.[ NoSecrets SecretsDirectory.SecretsDirectory ]
   RequestedDeploymentAction.[ Host.HostDeployAction UserEnvironment.UserEnvironmentAction UserEnvironmentRetirement ]
   NodeName.String
-  RejectedQuery.{ QueryRejectionReason DatabaseMarker }
+  RejectedQuery.[ Marked.MarkedQueryRejection CommitSequenceUnreadable ]
+  MarkedQueryRejection.{ QueryRejectionReason DatabaseMarker }
   GenerationLookup.{ GenerationIdentifier }
   TestOutcome.[ Pending Passed Failed.FailureStage ]
   TestRunLookup.{ ClusterName NodeName Option<TestRunIdentifier> }
@@ -55,7 +59,7 @@ Signal
   FailureStage.[ HermeticCheck BringUp Assert Deploy TearDown ]
   HostDeployAction.[ TestActivation ScheduleBootOnce Realize SetBootProfile Evaluate ActivateNow ]
   PinLabel.String
-  GenerationListing.{ Vector<Generation> Vector<DeploymentRecord> DatabaseMarker }
+  GenerationListing.{ ⟦Generation⟧ ⟦DeploymentRecord⟧ DatabaseMarker }
   DeploymentLookup.{ DeploymentIdentifier }
   UnwatchRejectionReason.[ SubscriptionTokenUnknown SubscriptionAlreadyClosed ]
   GenerationSlot.[ Pinned Recent Rollback BootPending Current ]
@@ -65,11 +69,11 @@ Signal
   FlakeAttribute.String
   DeploymentPhase.[ Built Completed Failed Copying Rejected Activated Submitted Building Activating ]
   DatabaseMarker.{ CommitSequence StateDigest }
-  AdmissionMarker.DatabaseMarker
+  AdmissionMarker.{ CommitSequence StateDigest }
   SshDestination.String
   UserName.String
   DeploymentRequestIdentity.{ DeploymentEnvironment ClusterName NodeName GenerationArtifact RequestedDeploymentAction ActivationEffect SourceRevisionPolicy Option<ImmutableRevision> }
-  TransitionMarker.DatabaseMarker
+  TransitionMarker.{ CommitSequence StateDigest }
   EventLogPosition.Integer
   RejectedWatch.{ WatchRejectionReason }
   CacheRetentionTransitionEvent.{ GenerationIdentifier ClusterName NodeName CacheRetentionTransition GenerationSlot Option<GenerationSlot> Option<PinLabel> EventLogPosition }
@@ -80,13 +84,12 @@ Signal
   TestExecutionProfile.{ TestMode NixSystem DeploymentOutputSelector Option<DeploymentTransport> }
   SubscriptionOpened.{ SubscriptionToken CommitSequence }
   WatchRejectionReason.[ MalformedWatch SubscriptionLimitReached StreamUnavailable ]
-  ; Tag zero remains reserved so existing Host submissions retain their wire layout.
   ActivationBackend.[ ReservedActivationBackend NixosSystemdBootV1 ]
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
   RejectedUnwatch.{ UnwatchRejectionReason SubscriptionToken }
-  EventLogPage.{ Vector<DeploymentPhaseEvent> Vector<CacheRetentionTransitionEvent> DatabaseMarker }
+  EventLogPage.{ ⟦DeploymentPhaseEvent⟧ ⟦CacheRetentionTransitionEvent⟧ DatabaseMarker }
   SubscriptionClose.{ SubscriptionToken }
-  TerminalMarker.DatabaseMarker
+  TerminalMarker.{ CommitSequence StateDigest }
   DeploymentEnvironment.[ HostEnvironment UserEnvironment.UserName ]
   ImmutableRevision.String
   HostSelection.[ DefaultHost OnHost.NodeName ]
@@ -97,24 +100,24 @@ Signal
   SubscriptionClosed.{ SubscriptionToken }
   TestMode.[ Hermetic Live ]
   StateDigest.Integer
-  QueryRejectionReason.[ MalformedSelector EventLogPositionOutOfRange GenerationUnknown NodeUnknown ]
+  QueryRejectionReason.[ MalformedSelector EventLogPositionOutOfRange GenerationUnknown NodeUnknown StoreUnreadable ]
   NixStoreUri.String
-  TestRunListing.{ Vector<TestRunRecord> DatabaseMarker }
+  TestRunListing.{ ⟦TestRunRecord⟧ DatabaseMarker }
   DeploymentTerminal.[ Succeeded Failed.DeploymentFailure Rejected.DeploymentTerminalReason ]
   SourceRevisionPolicy.[ ResolveAndRecord RequireImmutable NoFlakeSource ]
   ClusterName.String
   DeploymentIdentifier.Integer
   DeploymentFailure.{ DeploymentFailureStage DeploymentTerminalReason Option<FailureEvidence> }
   FailureEvidence.{ Option<FailedCommand> FailureDetail DetailTruncated }
-  FailedCommand.{ CommandProgram Vector<CommandArgument> Option<ExitCode> }
+  FailedCommand.{ CommandProgram ⟦CommandArgument⟧ Option<ExitCode> }
   CommandProgram.String
   CommandArgument.String
   ExitCode.Integer
   FailureDetail.String
   DeploymentFailureStage.[ Build Eval MaterializeHorizon Daemon Activate CopyClosure Admission FlakeAuth ]
   FlakeReference.String
-  DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed ]
-  Selection.[ ByNode.NodeSelector ByTestRun.TestRunLookup ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ByEventLog.EventLogRange ]
+  DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed LoginctlUnset SystemdRunUnset BashUnset ]
+  GenerationSelection.[ ByNode.NodeSelector ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ]
   RequestedGenerationArtifact.[ UserEnvironment CompleteHost BaseHost ]
   NodeSelector.{ ClusterName NodeName Option<RequestedGenerationArtifact> }
   DeploymentOutputSelector.{ FlakeAttribute }

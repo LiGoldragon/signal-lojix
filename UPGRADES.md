@@ -1,20 +1,100 @@
-# 0.13.8 to 0.13.9
+# 0.14.2 to 0.14.3
 
-Horizon returns to 0.23.3 (`983976d4`), the revision Lojix and its
-owner contract use. 0.13.8 pinned Horizon 0.23.4 for a node capability
-that was dropped before any consumer took it.
+This mainline port takes the complete 0.28 ordinary contract surface: paired
+query and watch operations, target-tool refusal reasons, and the Horizon 0.24
+transport / store-edge types. The wire changes; ordinary peers must move
+together. The retired activation-backend tag zero remains reserved (the
+`ReservedActivationBackend` variant), preserving the archived host-submission
+layout; standalone Home Manager deployment effects are not restored.
 
-# 0.13.6 to 0.13.7
+# 0.14.1 to 0.14.3
 
-The deploy activation backend tag zero is reserved; its old Datom name
-`HomeManagerNixProfileV1` is no longer accepted. `NixosSystemdBootV1`
-retains tag one and its existing Datom spelling. Ordinary observations,
-including historical user-environment deployment records, are unchanged.
+A query whose store cannot say which commit it stands at is refused without a
+marker. `RejectedQuery` is now either `Marked.MarkedQueryRejection`, carrying
+the reason and real database marker, or `CommitSequenceUnreadable`, carrying
+nothing. No marker is invented. This changes the wire; all peers move together.
+No stored record holds a query rejection.
 
-# 0.13.6 — Horizon 0.23.3 on the 0.13.2 contract
+# 0.14.0 to 0.14.1
 
-The ordinary requests and outcomes are unchanged. Typed Horizon data uses
-the same revision as the Lojix materializer and owner client.
+The ordinary Signal contract now uses the canonical paired input/output order:
+each operation and its successful answer have the same ordinal, followed by rejection
+reasons and the deployment-phase reaction. Query is split into generation,
+test-run, and event-log inputs; watch operations have distinct answers. The
+contract adds `StoreUnreadable` for unreadable stores and the three terminal
+tool reasons `LoginctlUnset`, `SystemdRunUnset`, and `BashUnset`. The generated
+contract is rebuilt with Ethos Zero 36 while retaining rooted Horizon imports,
+vector heads, and distinct admission, transition, and terminal markers.
+The operation and response discriminants changed: move clients and daemon
+together; an old reader may interpret an ordinal as a different case.
+
+# 0.13.2 to 0.14.0
+
+Onto Ethos Zero 36.0.0, Datom Codec 0.40.0, Protos 0.37.0, Signal 13.0.0 and
+Horizon 0.24.0. The build pins ethos-zero `e6081fccf52a60b8facd8f66b79f733f5e093689`,
+datom-codec `740e59ca7f30ab6faa675537d896fb9a38f46d1c`, protos
+`e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3`, signal
+`5864ab82392be20e01708a01c92c2e3638c49461` and horizon-lib
+`df4e4f5dec492496e901cd2c802f21878807a553`, one of each in `Cargo.lock`, and
+build-base `a019d3d7daedec5f799fbd11ec85b432a36eb15a`. `ethos/signal.ethos`
+writes `:horizon_lib:[ HorizonDefinition ]` and `⟦T⟧` for each vector;
+`src/generated/signal.rs` is regenerated from it by the 36.0.0 CLI.
+
+Breaking in the Rust API, not on the wire and not in text:
+
+- The roots are `Input` and `Output`, where 0.13.2 generated `Query` and
+  `Response` (Ethos Zero 26.0.0): `Input::Query(Selection)` for `Query::Query`,
+  `Output::Queried(..)` for `Response::Queried(..)`, `Signal::<Input>`,
+  `Potential::<Output>`. The variants keep their order and names.
+- Every scalar head is a tuple newtype, not a type alias: `NodeName("zeus".into())`,
+  `StateDigest(7)`, `.0` to read it. The generated heads have no `From`.
+- `AdmissionMarker`, `TransitionMarker` and `TerminalMarker` are each their own
+  struct `{ CommitSequence StateDigest }` (Code Lojix's option C), where they
+  were three names for `DatabaseMarker`. `DeploymentRecord.admission_marker_option`,
+  `DeploymentRecord.terminal_marker_option` and
+  `DeploymentPhaseEvent.transition_marker` keep their names; a consumer builds
+  each from its own type, and `DatabaseMarker` stays for the listings and
+  rejections that carry it. Their text is unchanged: `{ 5 7 }`, and
+  `Some.{ 5 7 }` inside a record. `a_marker_reads_and_prints_as_before` proves it.
+- The datom printer is Ethos Zero 36's: a struct with a next layer prints its
+  elements beneath, two spaces in, and a string needing no guillemets prints
+  bare: the `ByNode` fixture's `«.state/cache»` now prints `.state/cache`. Both
+  releases read both spellings, and a text written on one line still reads.
+- Ethos Zero 36 also generates `Answering` and `impl Answerable for Input`,
+  which pair the n-th output with the n-th input. This contract keeps its
+  outputs in their wire order, which does not pair (a successful watch is
+  `Watching`, not the positional `ConfigurationRejected`), so lojix does
+  **not** implement `Answering` and goes on matching `Input` itself (Code
+  Lojix's 8nff).
+- The authored Ethos changed, so a digest computed from `ETHOS` changes.
+
+The archived bytes of every signal-lojix type are unchanged by this move: the
+markers keep their two fields, the newtypes archive as what they hold, and the
+roots keep their variants. A probe over six fixtures (a node selection, a
+configuration, a failed, a retired and a copy-failed deployment listing, and an
+observed phase event) gave the same bytes on 0.13.2 and 0.14.0.
+
+The one exception is every type that embeds horizon-lib's `HorizonDefinition`,
+which Horizon 0.24.0 changed (`MotherBoard` and the `Hardware` position that
+held it are gone; `DomainProvider`, `SiteRenderer` and `PersonaCapability` are
+open enums with an `Added` arm). In signal-lojix those are `TestDefaults`
+(through its `Option<HorizonDefinition>`) and, holding it, `TestDefaultsChoice`,
+`LojixNexusConfiguration` and `ConfigurationReceipt`, hence `Input::Configure`
+and `Output::Configured`. Their archived layout changes with it, so this is
+part of the Lojix Matrix format change that lojix takes in its own version
+after h19y, with a frozen writer for the 0.23.2 layout (`writer_021`) and an
+upgrade that reads the old rows; do not read a configuration archived by 0.13.2
+with this layout, and move every peer together. Every other type, and every row
+of a deploy job (`DeploymentRecord`, `GenerationListing`, `EventLogPage` and the
+rest), keeps its layout.
+
+To deploy: pin signal-lojix 0.14.0 with the five pins above, write `Input` and
+`Output` for `Query` and `Response`, construct each head with its newtype and
+each marker from its own type, and match the `Added` arm of the four Horizon
+open enums wherever they are named. A Nix check that runs the ethos-zero CLI
+writes its budget file first (`{ 4096 4096 4096 }` at
+`$XDG_CONFIG_HOME/nexus/ethos-zero.datom`); this crate's checks run only the
+library, which reads none.
 
 # 0.13.1 to 0.13.2
 
