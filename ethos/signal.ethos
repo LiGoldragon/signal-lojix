@@ -37,7 +37,7 @@ Signal
   ConfigurationReceipt.{ LojixNexusConfiguration MetaConfigureOccurred }
   ConfigurationRejectionReason.[ OrdinaryConfigureClosed InvalidConfiguration ]
   ConfigurationRejection.{ ConfigurationRejectionReason }
-  UserEnvironmentAction.[ ActivateNow Realize SetProfile ]
+  HistoricalUserEnvironmentAction.[ ActivateNow Realize SetProfile ]
   GenerationIdentifier.Integer
   CacheRetentionTransition.[ Demoted Retired Pinned Promoted Unpinned Evicted ]
   CommitSequence.Integer
@@ -46,7 +46,7 @@ Signal
   ProposalSource.String
   SecretsDirectory.String
   SecretsInput.[ NoSecrets SecretsDirectory.SecretsDirectory ]
-  RequestedDeploymentAction.[ Host.HostDeployAction UserEnvironment.UserEnvironmentAction UserEnvironmentRetirement ]
+  RequestedDeploymentAction.[ Host.HostDeployAction HistoricalUserEnvironment.HistoricalUserEnvironmentAction UserEnvironmentRetirement ]
   NodeName.String
   RejectedQuery.[ Marked.MarkedQueryRejection CommitSequenceUnreadable ]
   MarkedQueryRejection.{ QueryRejectionReason DatabaseMarker }
@@ -84,7 +84,6 @@ Signal
   TestExecutionProfile.{ TestMode NixSystem DeploymentOutputSelector Option<DeploymentTransport> }
   SubscriptionOpened.{ SubscriptionToken CommitSequence }
   WatchRejectionReason.[ MalformedWatch SubscriptionLimitReached StreamUnavailable ]
-  ActivationBackend.[ ReservedActivationBackend NixosSystemdBootV1 ]
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
   RejectedUnwatch.{ UnwatchRejectionReason SubscriptionToken }
   EventLogPage.{ ⟦DeploymentPhaseEvent⟧ ⟦CacheRetentionTransitionEvent⟧ DatabaseMarker }
@@ -116,7 +115,7 @@ Signal
   FailureDetail.String
   DeploymentFailureStage.[ Build Eval MaterializeHorizon Daemon Activate CopyClosure Admission FlakeAuth ]
   FlakeReference.String
-  DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed LoginctlUnset SystemdRunUnset BashUnset ]
+  DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed RetiredTargetToolUnset SystemdRunUnset BashUnset ]
   GenerationSelection.[ ByNode.NodeSelector ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ]
   RequestedGenerationArtifact.[ UserEnvironment CompleteHost BaseHost ]
   NodeSelector.{ ClusterName NodeName Option<RequestedGenerationArtifact> }

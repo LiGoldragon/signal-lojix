@@ -1,3 +1,15 @@
+# 0.14.7 — Remove the retired Home activation backend
+
+This is the formatted replacement for the branch-only 0.14.6 candidate.
+Host deployment uses NixosSystemdBootV1. The ordinary contract no longer
+declares the reservation for the retired standalone backend. Records of
+past standalone actions remain readable as HistoricalUserEnvironment;
+they are not requests. The archived unset reason for a retired tool is
+reported as RetiredTargetToolUnset, not as a current tool choice.
+
+Use this contract with the matching owner contract and Lojix clients and
+daemon. Do not use this release to qualify mixed versions on a live socket.
+
 # 0.14.4 to 0.14.5
 
 Uses Horizon 0.25.0 (`cd345a7e`). Embedded Horizon definitions in
@@ -19,7 +31,7 @@ together. The retired activation-backend tag zero remains reserved (the
 `ReservedActivationBackend` variant), preserving the archived host-submission
 layout; standalone Home Manager deployment effects are not restored.
 
-# 0.14.1 to 0.14.3
+# 0.14.1 to 0.14.2
 
 A query whose store cannot say which commit it stands at is refused without a
 marker. `RejectedQuery` is now either `Marked.MarkedQueryRejection`, carrying

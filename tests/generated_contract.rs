@@ -459,8 +459,8 @@ fn failed_deployment_response() -> Output {
         DeploymentIdentifier, DeploymentLifecycle, DeploymentRecord, DeploymentRequestIdentity,
         DeploymentTerminal, DeploymentTerminalReason, DetailTruncated, ExitCode, FailedCommand,
         FailureDetail, FailureEvidence, GenerationArtifact, GenerationIdentifier,
-        GenerationListing, RequestedDeploymentAction, SourceRevisionPolicy, StateDigest,
-        TerminalMarker, UserEnvironmentAction, UserName,
+        GenerationListing, HistoricalUserEnvironmentAction, RequestedDeploymentAction,
+        SourceRevisionPolicy, StateDigest, TerminalMarker, UserName,
     };
     let marker = DatabaseMarker {
         commit_sequence: CommitSequence(9),
@@ -484,8 +484,8 @@ fn failed_deployment_response() -> Output {
                 cluster_name: ClusterName("goldragon".into()),
                 node_name: NodeName("ouranos".into()),
                 generation_artifact: GenerationArtifact::UserEnvironment,
-                requested_deployment_action: RequestedDeploymentAction::UserEnvironment(
-                    UserEnvironmentAction::ActivateNow,
+                requested_deployment_action: RequestedDeploymentAction::HistoricalUserEnvironment(
+                    HistoricalUserEnvironmentAction::ActivateNow,
                 ),
                 activation_effect: ActivationEffect::LiveActivation,
                 source_revision_policy: SourceRevisionPolicy::RequireImmutable,

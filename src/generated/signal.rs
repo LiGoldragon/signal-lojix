@@ -131,7 +131,7 @@ pub struct ConfigurationRejection {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub enum UserEnvironmentAction {
+pub enum HistoricalUserEnvironmentAction {
     ActivateNow,
     Realize,
     SetProfile,
@@ -224,7 +224,7 @@ pub enum SecretsInput {
 )]
 pub enum RequestedDeploymentAction {
     Host(HostDeployAction),
-    UserEnvironment(UserEnvironmentAction),
+    HistoricalUserEnvironment(HistoricalUserEnvironmentAction),
     UserEnvironmentRetirement,
 }
 #[rustfmt::skip]
@@ -615,16 +615,6 @@ pub enum WatchRejectionReason {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub enum ActivationBackend {
-    ReservedActivationBackend,
-    NixosSystemdBootV1,
-}
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(
-    feature = "datom",
-    derive(datom_codec::Datomizable, datom_codec::Compositional)
-)]
 pub enum GenerationArtifact {
     BaseHost,
     CompleteHost,
@@ -948,7 +938,7 @@ pub enum DeploymentTerminalReason {
     EnvironmentLive,
     EnvironmentPinned,
     EnvironmentRetirementFailed,
-    LoginctlUnset,
+    RetiredTargetToolUnset,
     SystemdRunUnset,
     BashUnset,
 }
