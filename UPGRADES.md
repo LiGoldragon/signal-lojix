@@ -1,3 +1,8 @@
+# 0.14.3 to 0.14.4
+
+Publish the git source hashes for the 0.28 dependency pins, so the immutable
+Cargo.nix check can regenerate offline. No contract shape changes.
+
 # 0.14.2 to 0.14.3
 
 This mainline port takes the complete 0.28 ordinary contract surface: paired
