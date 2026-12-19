@@ -1,3 +1,10 @@
+# 0.14.4 to 0.14.5
+
+Uses Horizon 0.25.0 (`cd345a7e`). Embedded Horizon definitions in
+configuration requests and replies now carry media-center session settings
+and HomeRoot. Move the owner contract and daemon alongside this contract;
+the previous Horizon archive and Datom shapes are not accepted for ingress.
+
 # 0.14.3 to 0.14.4
 
 Publish the git source hashes for the 0.28 dependency pins, so the immutable

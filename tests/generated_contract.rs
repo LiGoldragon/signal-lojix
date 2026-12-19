@@ -115,6 +115,8 @@ fn gold_horizon_definition() -> horizon_lib::HorizonDefinition {
                 string: "internal.invalid".into(),
                 domain_name_vector: vec![],
             },
+            media_center_configuration_option: None,
+            home_root_option: None,
         },
         cluster_definition: horizon_lib::ClusterDefinition {
             cluster_name: horizon_lib::ClusterName("production.eu".into()),
@@ -685,7 +687,7 @@ fn an_observed_phase_event_crosses_datom() {
 
 #[cfg(feature = "datom")]
 #[test]
-fn horizon_0_23_capabilities_in_test_defaults_cross_archive_and_datom() {
+fn horizon_0_25_media_center_and_home_root_in_test_defaults_cross_archive_and_datom() {
     let mut definition = gold_horizon_definition();
     definition.horizon_configuration.generic_nodes.0[0]
         .capabilities
@@ -700,10 +702,17 @@ fn horizon_0_23_capabilities_in_test_defaults_cross_archive_and_datom() {
                 limit: horizon_lib::Limit(horizon_lib::Percent(80)),
                 full_every: horizon_lib::FullEvery(horizon_lib::Days(30)),
             }),
-            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter {
-                media_center_startup: horizon_lib::MediaCenterStartup::ByHand,
-            }),
+            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter::Auxiliary),
         ]);
+    definition
+        .horizon_configuration
+        .media_center_configuration_option = Some(horizon_lib::MediaCenterConfiguration {
+        user_name: horizon_lib::UserName("media-center".into()),
+        resident_terminal: horizon_lib::ResidentTerminal(1),
+        auxiliary_terminal: horizon_lib::AuxiliaryTerminal(8),
+        media_directory: horizon_lib::MediaDirectory(horizon_lib::HomePath("Media".into())),
+    });
+    definition.horizon_configuration.home_root_option = Some(horizon_lib::HomeRoot("/home".into()));
     for user in &mut definition.cluster_definition.users.0 {
         for key in &mut user.user_pub_key_vector {
             key.user_capability_vector
