@@ -229,7 +229,7 @@ fn peer_bytes_restore_gold_opencode_testing_horizon_definition() {
 
 #[cfg(feature = "datom")]
 #[test]
-fn a_user_key_carrying_agent_stack_and_stable_codex_crosses_archive_and_datom() {
+fn a_user_key_carrying_agent_stack_stable_codex_and_usage_beat_crosses_archive_and_datom() {
     let mut definition = gold_horizon_definition();
     definition.cluster_definition.users = horizon_lib::Users(vec![horizon_lib::UserDefinition {
         user_name: horizon_lib::UserName("li".into()),
@@ -246,6 +246,7 @@ fn a_user_key_carrying_agent_stack_and_stable_codex_crosses_archive_and_datom() 
             user_capability_vector: vec![
                 horizon_lib::UserCapability::AgentStack,
                 horizon_lib::UserCapability::StableCodex,
+                horizon_lib::UserCapability::UsageBeat,
             ],
         }],
         editor_option: Some(horizon_lib::Editor::Emacs),

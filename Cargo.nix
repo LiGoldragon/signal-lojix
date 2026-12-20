@@ -429,13 +429,13 @@ rec {
       };
       "horizon-lib" = rec {
         crateName = "horizon-lib";
-        version = "0.25.0";
+        version = "0.25.2";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/horizon-rs";
-          rev = "cd345a7e64e2f415e53b111b5e85e029cec1169f";
-          sha256 = "0s58rxm9cjhwgam34yskcmmil81mqazgrxsy9pblbfma0670mbx5";
+          rev = "f69060af32f1ba94dcde61174d90334e12f84346";
+          sha256 = "1mv7rafllmbh4hzbkdxwj068bdgfswk1ma8r4j2mxnbdcjvq1q1i";
         };
         libName = "horizon_lib";
         dependencies = [
@@ -1090,7 +1090,7 @@ rec {
       };
       "signal-lojix" = rec {
         crateName = "signal-lojix";
-        version = "0.14.9";
+        version = "0.14.10";
         edition = "2024";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "signal_lojix";

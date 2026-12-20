@@ -1,3 +1,10 @@
+# 0.14.10 — Read Horizon UsageBeat
+
+Use Horizon 0.25.2. A typed test-defaults definition carries UsageBeat
+through Datom and the ordinary Signal archive. The passive Home roster
+and authored ordinary request and response positions are unchanged.
+Move the daemon and both clients together.
+
 # 0.14.9 — the closure's ordered Home roster
 
 `HomeActivations` reads a closure's Home roster as a vector of entries
