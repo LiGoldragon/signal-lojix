@@ -1,3 +1,10 @@
+# 0.14.9 — the closure's ordered Home roster
+
+`HomeActivations` reads a closure's Home roster as a vector of entries
+`{ user systemd-unit closure-path }`. The vector preserves the order
+authored by the producer and admits an empty roster. This is a passive
+type: no request, output, greeting, or archived wire layout changes.
+
 # 0.14.8 — The ordinary query bears its greeting
 
 The generated `Input` identifies its contract from the existing authored

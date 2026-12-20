@@ -84,6 +84,9 @@ Signal
   TestExecutionProfile.{ TestMode NixSystem DeploymentOutputSelector Option<DeploymentTransport> }
   SubscriptionOpened.{ SubscriptionToken CommitSequence }
   WatchRejectionReason.[ MalformedWatch SubscriptionLimitReached StreamUnavailable ]
+  SystemdUnitName.String
+  HomeActivation.{ UserName SystemdUnitName ClosurePath }
+  HomeActivations.⟦HomeActivation⟧
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
   RejectedUnwatch.{ UnwatchRejectionReason SubscriptionToken }
   EventLogPage.{ ⟦DeploymentPhaseEvent⟧ ⟦CacheRetentionTransitionEvent⟧ DatabaseMarker }
