@@ -1,3 +1,9 @@
+# 0.14.8 — The ordinary query bears its greeting
+
+The generated `Input` identifies its contract from the existing authored
+Ethos. Neither input nor output changes archive shape. Use this with the
+matching owner contract and the greeting-aware daemon and clients.
+
 # 0.14.7 — Remove the retired Home activation backend
 
 This is the formatted replacement for the branch-only 0.14.6 candidate.

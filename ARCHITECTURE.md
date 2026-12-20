@@ -10,6 +10,10 @@ framing and socket behavior. The `datom` feature adds final Protos/Datom
 derives for client text input; it is deliberately absent from the default
 daemon dependency graph.
 
+The ordinary input identifies its exchange by the digest of that authored
+Ethos through Signal's `Contracted` trait. The shared Nexus exchange owns
+greeting and completion; the contract does not perform socket I/O.
+
 Contract behavior is trait-borne, and the traits live in `signal`:
 `Signalizable`, `ByteViewable`, and `Restorable`. Received bytes enter
 through `From<Vec<u8>> for Signal<T>`. This crate implements none of them —
