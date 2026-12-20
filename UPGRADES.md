@@ -1,3 +1,12 @@
+# 0.14.11 — Report the embedded Homes
+
+`GenerationsQueried` adds ordered Home reports before its database marker
+and identifies the environment on each generation. A Home report names the
+embedded unit and closure, compares it with Current, and carries its
+activation outcome when known. The new failure reasons follow the old
+archive tags. This changes the ordinary wire contract: move the daemon
+and clients together. No standalone Home action is introduced.
+
 # 0.14.10 — Read Horizon UsageBeat
 
 Use Horizon 0.25.2. A typed test-defaults definition carries UsageBeat
