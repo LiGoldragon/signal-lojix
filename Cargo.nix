@@ -207,13 +207,13 @@ rec {
       };
       "datom-codec" = rec {
         crateName = "datom-codec";
-        version = "0.40.0";
+        version = "0.43.0";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/datom-codec";
-          rev = "740e59ca7f30ab6faa675537d896fb9a38f46d1c";
-          sha256 = "1xp81lq04127p3a145b72g7k43c6j90rwykcnjd7hqn5xypscfga";
+          rev = "af2c61709a13ed0d6b1b708ad7ac230918fb415b";
+          sha256 = "1rr9d2351f8rzmyr93xqygdvx6zy4p6wp50zv389bchw76mrb3bq";
         };
         libName = "datom_codec";
         dependencies = [
@@ -241,13 +241,13 @@ rec {
       };
       "datom-codec-derive" = rec {
         crateName = "datom-codec-derive";
-        version = "0.35.0";
+        version = "0.36.0";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/datom-codec";
-          rev = "740e59ca7f30ab6faa675537d896fb9a38f46d1c";
-          sha256 = "1xp81lq04127p3a145b72g7k43c6j90rwykcnjd7hqn5xypscfga";
+          rev = "af2c61709a13ed0d6b1b708ad7ac230918fb415b";
+          sha256 = "1rr9d2351f8rzmyr93xqygdvx6zy4p6wp50zv389bchw76mrb3bq";
         };
         procMacro = true;
         libName = "datom_codec_derive";
@@ -277,14 +277,14 @@ rec {
       };
       "ethos-zero" = rec {
         crateName = "ethos-zero";
-        version = "36.0.0";
+        version = "54.0.0";
         edition = "2024";
         crateBin = [];
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/ethos-zero";
-          rev = "e6081fccf52a60b8facd8f66b79f733f5e093689";
-          sha256 = "1y2d0jm5gmblnh9k1r2bpbz2fkjimd47vyk781npwv2gzrd9yd60";
+          rev = "75fa8a10689914efbead641e12c85e787e719a79";
+          sha256 = "0cb64m03zm87hr1gnkhpdrhsssv0pi4xgdvk6mymf60bncvvmi8n";
         };
         libName = "ethos_zero";
         dependencies = [
@@ -292,6 +292,10 @@ rec {
             name = "datom-codec";
             packageId = "datom-codec";
             features = [ "rkyv" ];
+          }
+          {
+            name = "fnv";
+            packageId = "fnv";
           }
           {
             name = "prettyplease";
@@ -326,6 +330,20 @@ rec {
           "default" = [ "datom" ];
         };
         resolvedDefaultFeatures = [ "datom" "default" ];
+      };
+      "fnv" = rec {
+        crateName = "fnv";
+        version = "1.0.7";
+        edition = "2015";
+        sha256 = "1hc2mcqha06aibcaza94vbi81j6pr9a1bbxrxjfhc91zin8yr7iz";
+        libPath = "lib.rs";
+        authors = [
+          "Alex Crichton <alex@alexcrichton.com>"
+        ];
+        features = {
+          "default" = [ "std" ];
+        };
+        resolvedDefaultFeatures = [ "default" "std" ];
       };
       "futures-core" = rec {
         crateName = "futures-core";
@@ -429,13 +447,13 @@ rec {
       };
       "horizon-lib" = rec {
         crateName = "horizon-lib";
-        version = "0.25.2";
+        version = "0.26.0";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/horizon-rs";
-          rev = "f69060af32f1ba94dcde61174d90334e12f84346";
-          sha256 = "1mv7rafllmbh4hzbkdxwj068bdgfswk1ma8r4j2mxnbdcjvq1q1i";
+          rev = "30f29a0f601a7bbde855dfc75b16cd77694a7de6";
+          sha256 = "1bilng086bb475wm1vi99d5anm1c04dvjkd0xd1jjx7c7zy8lda1";
         };
         libName = "horizon_lib";
         dependencies = [
@@ -459,6 +477,11 @@ rec {
             name = "serde";
             packageId = "serde";
             features = [ "derive" ];
+          }
+          {
+            name = "signal";
+            packageId = "signal";
+            usesDefaultFeatures = false;
           }
           {
             name = "thiserror";
@@ -672,13 +695,13 @@ rec {
       };
       "protos" = rec {
         crateName = "protos";
-        version = "0.37.0";
+        version = "0.38.0";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/protos";
-          rev = "e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3";
-          sha256 = "0cdzr3dnm2d98scy3ycqqaschagxfh50gdzjn7yb6wvm4nldg2y0";
+          rev = "ad0264ba8929758e43fd0be1cf2d79a893326d4a";
+          sha256 = "1m3yb9v9s8czcds7z2l2ya9rbb6y3s8wc5afchy438g8g3rc37vw";
         };
         dependencies = [
           {
@@ -1052,14 +1075,14 @@ rec {
       };
       "signal" = rec {
         crateName = "signal";
-        version = "13.0.0";
+        version = "20.0.0";
         edition = "2024";
         links = "signal";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/signal";
-          rev = "5864ab82392be20e01708a01c92c2e3638c49461";
-          sha256 = "0l62da43mmlclav0r9kwhbiy3kxxz1qx2hy3wn88v409s6381h8g";
+          rev = "96e32521f36ea84992d21f12369a21605502f339";
+          sha256 = "0ri3b87qdwk9jy637i58dbka4dprkshphsa3p0byh3r6ywa4rb69";
         };
         dependencies = [
           {
@@ -1078,19 +1101,13 @@ rec {
             packageId = "thiserror";
           }
         ];
-        buildDependencies = [
-          {
-            name = "ethos-zero";
-            packageId = "ethos-zero";
-          }
-        ];
         features = {
           "datom" = [ "dep:datom-codec" "dep:protos" ];
         };
       };
       "signal-lojix" = rec {
         crateName = "signal-lojix";
-        version = "0.14.11";
+        version = "0.15.0";
         edition = "2024";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "signal_lojix";

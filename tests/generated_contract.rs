@@ -7,7 +7,7 @@ use signal_lojix::{
 };
 
 fn node_selection() -> Input {
-    Input::QueryGenerations(GenerationSelection::ByNode(NodeSelector {
+    Input::QueryGenerations(GenerationSelection::NodeSelector(NodeSelector {
         cluster_name: ClusterName("production.eu".into()),
         node_name: NodeName(".state/cache".into()),
         requested_generation_artifact_option: None,
@@ -34,7 +34,7 @@ fn gold_horizon_definition() -> horizon_lib::HorizonDefinition {
         horizon_configuration: horizon_lib::HorizonConfiguration {
             generic_nodes: horizon_lib::GenericNodes(vec![horizon_lib::NodeDefinition {
                 node_name: horizon_lib::NodeName("opencode-test".into()),
-                node_variant: horizon_lib::NodeVariant::Live(horizon_lib::LiveDefinition {}),
+                node_variant: horizon_lib::NodeVariant::Live(horizon_lib::Live {}),
                 first_magnitude: horizon_lib::Magnitude::Min,
                 second_magnitude: horizon_lib::Magnitude::Min,
                 machine_definition: horizon_lib::MachineDefinition::Metal(
@@ -189,7 +189,7 @@ fn assert_horizon_definition_crosses_archive_and_datom(definition: horizon_lib::
             node_name: NodeName("opencode-test".into()),
             test_mode: signal_lojix::TestMode::Hermetic,
             flake_reference: FlakeReference("github:LiGoldragon/CriomOS".into()),
-            nix_system: NixSystem("x86_64-linux".into()),
+            nix_system: NixSystem::X86_64Linux,
             deployment_output_selector: signal_lojix::DeploymentOutputSelector {
                 flake_attribute: FlakeAttribute("checks.x86_64-linux.contract".into()),
             },
@@ -543,7 +543,7 @@ fn failed_deployment_response() -> Output {
                 cluster_name: ClusterName("goldragon".into()),
                 node_name: NodeName("ouranos".into()),
                 generation_artifact: GenerationArtifact::UserEnvironment,
-                requested_deployment_action: RequestedDeploymentAction::HistoricalUserEnvironment(
+                requested_deployment_action: RequestedDeploymentAction::HistoricalUserEnvironmentAction(
                     HistoricalUserEnvironmentAction::ActivateNow,
                 ),
                 activation_effect: ActivationEffect::LiveActivation,
@@ -553,7 +553,7 @@ fn failed_deployment_response() -> Output {
             admission_marker_option: Some(admission_marker.clone()),
             deployment_lifecycle: DeploymentLifecycle::Failed,
             terminal_marker_option: Some(terminal_marker.clone()),
-            deployment_terminal_option: Some(DeploymentTerminal::Failed(DeploymentFailure {
+            deployment_terminal_option: Some(DeploymentTerminal::DeploymentFailure(DeploymentFailure {
                 deployment_failure_stage: DeploymentFailureStage::Activate,
                 deployment_terminal_reason: DeploymentTerminalReason::ActivationFailed,
                 failure_evidence_option: Some(FailureEvidence {
@@ -610,7 +610,7 @@ fn failed_closure_copy_response() -> Output {
                 cluster_name: ClusterName("goldragon".into()),
                 node_name: NodeName("ouranos".into()),
                 generation_artifact: GenerationArtifact::CompleteHost,
-                requested_deployment_action: RequestedDeploymentAction::Host(
+                requested_deployment_action: RequestedDeploymentAction::HostDeployAction(
                     HostDeployAction::ActivateNow,
                 ),
                 activation_effect: ActivationEffect::LiveActivation,
@@ -620,27 +620,29 @@ fn failed_closure_copy_response() -> Output {
             admission_marker_option: Some(admission_marker.clone()),
             deployment_lifecycle: DeploymentLifecycle::Failed,
             terminal_marker_option: Some(terminal_marker.clone()),
-            deployment_terminal_option: Some(DeploymentTerminal::Failed(DeploymentFailure {
-                deployment_failure_stage: DeploymentFailureStage::CopyClosure,
-                deployment_terminal_reason: DeploymentTerminalReason::ClosureCopyFailed,
-                failure_evidence_option: Some(FailureEvidence {
-                    failed_command_option: Some(FailedCommand {
-                        command_program: CommandProgram("nix".into()),
-                        command_argument_vector: vec![
-                            CommandArgument("copy".into()),
-                            CommandArgument("--substitute-on-destination".into()),
-                            CommandArgument("--to".into()),
-                            CommandArgument("ssh-ng://root@ouranos".into()),
-                            CommandArgument("/nix/store/x-nixos-system".into()),
-                        ],
-                        exit_code_option: Some(ExitCode(1)),
+            deployment_terminal_option: Some(DeploymentTerminal::DeploymentFailure(
+                DeploymentFailure {
+                    deployment_failure_stage: DeploymentFailureStage::CopyClosure,
+                    deployment_terminal_reason: DeploymentTerminalReason::ClosureCopyFailed,
+                    failure_evidence_option: Some(FailureEvidence {
+                        failed_command_option: Some(FailedCommand {
+                            command_program: CommandProgram("nix".into()),
+                            command_argument_vector: vec![
+                                CommandArgument("copy".into()),
+                                CommandArgument("--substitute-on-destination".into()),
+                                CommandArgument("--to".into()),
+                                CommandArgument("ssh-ng://root@ouranos".into()),
+                                CommandArgument("/nix/store/x-nixos-system".into()),
+                            ],
+                            exit_code_option: Some(ExitCode(1)),
+                        }),
+                        failure_detail: FailureDetail(
+                            "error: cannot open connection to remote store".into(),
+                        ),
+                        detail_truncated: DetailTruncated(false),
                     }),
-                    failure_detail: FailureDetail(
-                        "error: cannot open connection to remote store".into(),
-                    ),
-                    detail_truncated: DetailTruncated(false),
-                }),
-            })),
+                },
+            )),
         }],
         deployment_homes_vector: vec![],
         database_marker: marker,
@@ -800,7 +802,7 @@ fn marker_record() -> signal_lojix::DeploymentRecord {
             cluster_name: ClusterName("goldragon".into()),
             node_name: NodeName("ouranos".into()),
             generation_artifact: GenerationArtifact::CompleteHost,
-            requested_deployment_action: RequestedDeploymentAction::Host(
+            requested_deployment_action: RequestedDeploymentAction::HostDeployAction(
                 signal_lojix::HostDeployAction::ActivateNow,
             ),
             activation_effect: ActivationEffect::LiveActivation,
@@ -887,16 +889,16 @@ fn a_marker_reads_and_prints_as_before() {
     let rendered = record.clone().datomize(vec![]).protosize().textualize();
     assert_eq!(
         rendered,
-        "{ 3\n  4\n  { HostEnvironment\n    goldragon\n    ouranos\n    CompleteHost\n    Host.ActivateNow\n    LiveActivation\n    NoFlakeSource\n    None }\n  Some.{ 5 7 }\n  Completed\n  Some.{ 9 4 }\n  Some.Succeeded }"
+        "{ 3\n  4\n  { HostEnvironment\n    goldragon\n    ouranos\n    CompleteHost\n    HostDeployAction.ActivateNow\n    LiveActivation\n    NoFlakeSource\n    None }\n  Some.{ 5 7 }\n  Completed\n  Some.{ 9 4 }\n  Some.Succeeded }"
     );
     let restored = Potential::<DeploymentRecord>::from(rendered)
         .actualize(&mut budget())
         .expect("read the record with its markers");
     assert_eq!(restored, record);
-    let written_before = "{ 3 4 { HostEnvironment goldragon ouranos CompleteHost Host.ActivateNow LiveActivation NoFlakeSource None } Some.{ 5 7 } Completed Some.{ 9 4 } Some.Succeeded }";
-    let restored = Potential::<DeploymentRecord>::from(written_before.to_string())
+    let compact_record = "{ 3 4 { HostEnvironment goldragon ouranos CompleteHost HostDeployAction.ActivateNow LiveActivation NoFlakeSource None } Some.{ 5 7 } Completed Some.{ 9 4 } Some.Succeeded }";
+    let restored = Potential::<DeploymentRecord>::from(compact_record.to_string())
         .actualize(&mut budget())
-        .expect("read the record as it was written before");
+        .expect("read the compact record");
     assert_eq!(restored, record);
 }
 
@@ -964,10 +966,10 @@ fn each_query_variation_is_an_input_of_its_own_and_crosses_peer_bytes() {
 
     for query in [
         node_selection(),
-        Input::QueryGenerations(GenerationSelection::ByDeployment(DeploymentLookup {
+        Input::QueryGenerations(GenerationSelection::DeploymentLookup(DeploymentLookup {
             deployment_identifier: signal_lojix::DeploymentIdentifier(13),
         })),
-        Input::QueryGenerations(GenerationSelection::ByGeneration(GenerationLookup {
+        Input::QueryGenerations(GenerationSelection::GenerationLookup(GenerationLookup {
             generation_identifier: signal_lojix::GenerationIdentifier(42),
         })),
         Input::QueryTestRuns(TestRunLookup {
@@ -989,7 +991,7 @@ fn each_query_variation_is_an_input_of_its_own_and_crosses_peer_bytes() {
 fn unreadable_store_rejection() -> Output {
     use signal_lojix::{DatabaseMarker, QueryRejectionReason, RejectedQuery};
 
-    Output::QueryRejected(RejectedQuery::Marked(MarkedQueryRejection {
+    Output::QueryRejected(RejectedQuery::MarkedQueryRejection(MarkedQueryRejection {
         query_rejection_reason: QueryRejectionReason::StoreUnreadable,
         database_marker: DatabaseMarker {
             commit_sequence: signal_lojix::CommitSequence(9),
@@ -1097,16 +1099,18 @@ fn home_listing() -> Output {
                 HomeReport {
                     home_activation: home("li"),
                     home_comparison: HomeComparison::Same,
-                    home_outcome_option: Some(HomeOutcome::Activated(GenerationIdentifier(12))),
+                    home_outcome_option: Some(HomeOutcome::GenerationIdentifier(
+                        GenerationIdentifier(12),
+                    )),
                 },
                 HomeReport {
                     home_activation: home("bird"),
-                    home_comparison: HomeComparison::Differs(CurrentHome {
+                    home_comparison: HomeComparison::CurrentHome(CurrentHome {
                         closure_path_option: Some(ClosurePath(
                             "/nix/store/y-bird-home-manager-generation".into(),
                         )),
                     }),
-                    home_outcome_option: Some(HomeOutcome::Failed(HomeFailure {
+                    home_outcome_option: Some(HomeOutcome::HomeFailure(HomeFailure {
                         home_activation_stage: HomeActivationStage::UnitStart,
                         failure_evidence: FailureEvidence {
                             failed_command_option: Some(FailedCommand {
@@ -1126,7 +1130,7 @@ fn home_listing() -> Output {
                 },
                 HomeReport {
                     home_activation: home("ada"),
-                    home_comparison: HomeComparison::Differs(CurrentHome {
+                    home_comparison: HomeComparison::CurrentHome(CurrentHome {
                         closure_path_option: None,
                     }),
                     home_outcome_option: None,
@@ -1156,7 +1160,13 @@ fn a_listing_carrying_home_reports_crosses_datom() {
 
     let response = home_listing();
     let rendered = response.clone().datomize(vec![]).protosize().textualize();
-    for name in ["Same", "Differs", "Activated", "Failed", "UnitStart"] {
+    for name in [
+        "Same",
+        "CurrentHome",
+        "GenerationIdentifier",
+        "HomeFailure",
+        "UnitStart",
+    ] {
         assert!(
             rendered.contains(name),
             "the home reports name {name}: {rendered}"

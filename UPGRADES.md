@@ -1,3 +1,13 @@
+# 0.15.0 — the new Ethos on the pti2 train
+
+The ordinary payloads name their types. Use `QueryGenerations.NodeSelector`,
+`DeploymentLookup` or `GenerationLookup` as its selection; the CLI reads
+the same selections after `Query`. The two Nix systems are
+`X86_64Linux` and `Aarch64Linux`, not authored strings. This changes that
+payload’s archived layout. Pair the exact daemon, both clients, the
+matching owner contract and Horizon 0.26.0. This branch is not for the
+incumbent Lojix boot.
+
 # 0.14.11 — Report the embedded Homes
 
 `GenerationsQueried` adds ordered Home reports before its database marker

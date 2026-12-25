@@ -31,7 +31,7 @@ Signal
   StateDirectoryPath.String
   DaemonHost.String
   MetaConfigureOccurred.Boolean
-  TestDefaultsChoice.[ NoTestDefaults TestDefaults.TestDefaults ]
+  TestDefaultsChoice.[ NoTestDefaults TestDefaults ]
   TestDefaults.{ ClusterName NodeName TestMode FlakeReference NixSystem DeploymentOutputSelector Option<HorizonDefinition> }
   LojixNexusConfiguration.{ OrdinarySocketPath OrdinarySocketMode OwnerSocketPath OwnerSocketMode StateDirectoryPath DaemonHost TestDefaultsChoice }
   ConfigurationReceipt.{ LojixNexusConfiguration MetaConfigureOccurred }
@@ -45,16 +45,16 @@ Signal
   DeploymentWatch.{ Option<DeploymentIdentifier> Option<ClusterName> Option<NodeName> }
   ProposalSource.String
   SecretsDirectory.String
-  SecretsInput.[ NoSecrets SecretsDirectory.SecretsDirectory ]
-  RequestedDeploymentAction.[ Host.HostDeployAction HistoricalUserEnvironment.HistoricalUserEnvironmentAction UserEnvironmentRetirement ]
+  SecretsInput.[ NoSecrets SecretsDirectory ]
+  RequestedDeploymentAction.[ HostDeployAction HistoricalUserEnvironmentAction UserEnvironmentRetirement ]
   NodeName.String
-  RejectedQuery.[ Marked.MarkedQueryRejection CommitSequenceUnreadable ]
+  RejectedQuery.[ MarkedQueryRejection CommitSequenceUnreadable ]
   MarkedQueryRejection.{ QueryRejectionReason DatabaseMarker }
   GenerationLookup.{ GenerationIdentifier }
-  TestOutcome.[ Pending Passed Failed.FailureStage ]
+  TestOutcome.[ Pending Passed FailureStage ]
   TestRunLookup.{ ClusterName NodeName Option<TestRunIdentifier> }
   SubscriptionToken.Integer
-  NixSystem.String
+  NixSystem.[ X86_64Linux Aarch64Linux ]
   DeploymentRecord.{ DeploymentIdentifier GenerationIdentifier DeploymentRequestIdentity Option<AdmissionMarker> DeploymentLifecycle Option<TerminalMarker> Option<DeploymentTerminal> }
   FailureStage.[ HermeticCheck BringUp Assert Deploy TearDown ]
   HostDeployAction.[ TestActivation ScheduleBootOnce Realize SetBootProfile Evaluate ActivateNow ]
@@ -89,9 +89,9 @@ Signal
   HomeActivations.⟦HomeActivation⟧
   DeploymentHomes.{ DeploymentIdentifier ⟦HomeReport⟧ }
   HomeReport.{ HomeActivation HomeComparison Option<HomeOutcome> }
-  HomeComparison.[ Same Differs.CurrentHome ]
+  HomeComparison.[ Same CurrentHome ]
   CurrentHome.{ Option<ClosurePath> }
-  HomeOutcome.[ Activated.GenerationIdentifier Failed.HomeFailure ]
+  HomeOutcome.[ GenerationIdentifier HomeFailure ]
   HomeFailure.{ HomeActivationStage FailureEvidence }
   HomeActivationStage.[ UnitStart ProfileSet ]
   GenerationArtifact.[ BaseHost CompleteHost UserEnvironment ]
@@ -101,7 +101,7 @@ Signal
   TerminalMarker.{ CommitSequence StateDigest }
   DeploymentEnvironment.[ HostEnvironment UserEnvironment.UserName ]
   ImmutableRevision.String
-  HostSelection.[ DefaultHost OnHost.NodeName ]
+  HostSelection.[ DefaultHost NodeName ]
   EventLogRange.{ EventLogPosition EventLogPosition }
   DeploymentLifecycle.[ Failed Rejected Completed Building Activating Submitted Copying Activated Built ]
   ClosurePath.String
@@ -112,7 +112,7 @@ Signal
   QueryRejectionReason.[ MalformedSelector EventLogPositionOutOfRange GenerationUnknown NodeUnknown StoreUnreadable ]
   NixStoreUri.String
   TestRunListing.{ ⟦TestRunRecord⟧ DatabaseMarker }
-  DeploymentTerminal.[ Succeeded Failed.DeploymentFailure Rejected.DeploymentTerminalReason ]
+  DeploymentTerminal.[ Succeeded DeploymentFailure Rejected.DeploymentTerminalReason ]
   SourceRevisionPolicy.[ ResolveAndRecord RequireImmutable NoFlakeSource ]
   ClusterName.String
   DeploymentIdentifier.Integer
@@ -126,7 +126,7 @@ Signal
   DeploymentFailureStage.[ Build Eval MaterializeHorizon Daemon Activate CopyClosure Admission FlakeAuth ReadHomes ]
   FlakeReference.String
   DeploymentTerminalReason.[ NodeUnknown FlakeReferenceMalformed ProposalSourceUnreachable DeploymentInFlight InvalidDeploymentRouting UnsupportedDeployAction InternalError ClusterUnknown ActivationFailed BuilderUnreachable SubstituterUnreachable EvaluationFailed BuildFailed ClosureCopyFailed UnknownEnvironment EnvironmentLive EnvironmentPinned EnvironmentRetirementFailed RetiredTargetToolUnset SystemdRunUnset BashUnset SystemctlUnset RunuserUnset NixEnvUnset HomeActivationsPathUnset HomeActivationFailed HomeActivationsUnreadable ]
-  GenerationSelection.[ ByNode.NodeSelector ByDeployment.DeploymentLookup ByGeneration.GenerationLookup ]
+  GenerationSelection.[ NodeSelector DeploymentLookup GenerationLookup ]
   RequestedGenerationArtifact.[ UserEnvironment CompleteHost BaseHost ]
   NodeSelector.{ ClusterName NodeName Option<RequestedGenerationArtifact> }
   DeploymentOutputSelector.{ FlakeAttribute }
