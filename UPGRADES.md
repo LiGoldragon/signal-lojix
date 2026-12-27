@@ -1,3 +1,11 @@
+# 0.14.12 — Read microphone setters on the 0.29-compatible line
+
+Embedded Horizon 0.26.0 user definitions carry their authored microphone
+volume setter list. The ordinary greeting changes with that archive, but
+ordinary request and response positions and the old 0.29 wire remain as
+before apart from the new imported Horizon shape. Move the matching daemon
+and both clients together.
+
 # 0.14.10 — Read Horizon UsageBeat
 
 Use Horizon 0.25.2. A typed test-defaults definition carries UsageBeat

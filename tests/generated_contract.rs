@@ -252,6 +252,9 @@ fn a_user_key_carrying_agent_stack_stable_codex_and_usage_beat_crosses_archive_a
         editor_option: Some(horizon_lib::Editor::Emacs),
         text_size_option: Some(horizon_lib::TextSize::Large),
         synchronization_vector: Vec::new(),
+        microphone_volume_setters: horizon_lib::MicrophoneVolumeSetters(vec![
+            horizon_lib::ProgramName("fixture-mixer".into()),
+        ]),
     }]);
     assert_horizon_definition_crosses_archive_and_datom(definition);
 }

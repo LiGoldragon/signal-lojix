@@ -1,4 +1,5 @@
 ; Ordinary Lojix query and observation contract.
+; The imported Horizon 0.26.0 user archive also carries microphone volume setters.
 Signal
 
 [ :horizon_lib:[ HorizonDefinition ] ]
