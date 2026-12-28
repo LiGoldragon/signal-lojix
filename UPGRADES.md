@@ -1,3 +1,10 @@
+# 0.14.13 — Read the matched Horizon LocalMounts shape
+
+Horizon 0.27.0 carries cluster HomeRoot and ordered user LocalMounts in
+configured test defaults. The new greeting identifies this
+archive; authored protocol positions outside Horizon are unchanged.
+Use the matched owner contract, daemon and both clients.
+
 # 0.14.12 — Read microphone setters on the 0.29-compatible line
 
 Embedded Horizon 0.26.0 user definitions carry their authored microphone

@@ -132,6 +132,7 @@ fn gold_horizon_definition() -> horizon_lib::HorizonDefinition {
                 node_trust_entry_vector: vec![],
                 user_trust_entry_vector: vec![],
             },
+            home_root_option: None,
         },
     }
 }
@@ -229,8 +230,10 @@ fn peer_bytes_restore_gold_opencode_testing_horizon_definition() {
 
 #[cfg(feature = "datom")]
 #[test]
-fn a_user_key_carrying_agent_stack_stable_codex_and_usage_beat_crosses_archive_and_datom() {
+fn user_capabilities_microphone_setters_and_local_mounts_cross_archive_and_datom() {
     let mut definition = gold_horizon_definition();
+    definition.cluster_definition.home_root_option =
+        Some(horizon_lib::HomeRoot("/fixture/homes".into()));
     definition.cluster_definition.users = horizon_lib::Users(vec![horizon_lib::UserDefinition {
         user_name: horizon_lib::UserName("li".into()),
         user_role: horizon_lib::UserRole::Code,
@@ -254,6 +257,20 @@ fn a_user_key_carrying_agent_stack_stable_codex_and_usage_beat_crosses_archive_a
         synchronization_vector: Vec::new(),
         microphone_volume_setters: horizon_lib::MicrophoneVolumeSetters(vec![
             horizon_lib::ProgramName("fixture-mixer".into()),
+        ]),
+        local_mounts: horizon_lib::LocalMounts(vec![
+            horizon_lib::LocalMount {
+                source: horizon_lib::Source(horizon_lib::HomePath("fixture-source".into())),
+                destination: horizon_lib::Destination(horizon_lib::HomePath("fixture-dest".into())),
+                access: horizon_lib::Access::ReadOnly,
+            },
+            horizon_lib::LocalMount {
+                source: horizon_lib::Source(horizon_lib::HomePath("fixture-work".into())),
+                destination: horizon_lib::Destination(horizon_lib::HomePath(
+                    "fixture-target".into(),
+                )),
+                access: horizon_lib::Access::ReadWrite,
+            },
         ]),
     }]);
     assert_horizon_definition_crosses_archive_and_datom(definition);
