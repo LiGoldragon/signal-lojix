@@ -1,3 +1,10 @@
+# 0.17.0 — Name the Ordinary contract Logos
+
+The declaration and its generator now use Logos. Code referencing the
+public source constant must use `LOGOS` instead of `ETHOS`. The pinned
+Signal and Horizon contracts and the Ordinary wire are unchanged by
+this rename.
+
 # 0.16.0 — Port the 0.29-compatible Ordinary contract to Signal 20
 
 Use Signal 20.0.0 with Ethos Zero 54.0.1. The generated greeting identifies

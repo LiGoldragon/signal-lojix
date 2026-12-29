@@ -1,7 +1,7 @@
 # signal-lojix
 
 The ordinary Signal contract for the Lojix deployment Nexus. The authored
-contract is `ethos/signal.ethos`; Ethos Zero generates the public `Input`,
+contract is `logos/signal.logos`; Logos Zero generates the public `Input`,
 `Output`, and named payload types and the build rejects stale generated Rust.
 
 `signal::Signalizable::signalize` archives a query or response into portable
