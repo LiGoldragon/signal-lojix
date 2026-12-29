@@ -1,3 +1,14 @@
+# 0.16.0 — Port the 0.29-compatible Ordinary contract to Signal 20
+
+Use Signal 20.0.0 with Ethos Zero 54.0.1. The generated greeting identifies
+the Ordinary declaration together with the imported Horizon contract. The
+authored contract retains its microphone-era payload names and order.
+This changes the wire contract: move the matching owner contract, daemon
+and both clients together. Do not mix peers from this port and 0.14.12.
+
+The contract mains and Lojix main are apart; whoever lands 7wjg or the
+0.32.0 train brings them together.
+
 # 0.14.12 — Read microphone setters on the 0.29-compatible line
 
 Embedded Horizon 0.26.0 user definitions carry their authored microphone

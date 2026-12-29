@@ -32,7 +32,7 @@ Signal
   StateDirectoryPath.String
   DaemonHost.String
   MetaConfigureOccurred.Boolean
-  TestDefaultsChoice.[ NoTestDefaults TestDefaults.TestDefaults ]
+  TestDefaultsChoice.[ NoTestDefaults TestDefaults ]
   TestDefaults.{ ClusterName NodeName TestMode FlakeReference NixSystem DeploymentOutputSelector Option<HorizonDefinition> }
   LojixNexusConfiguration.{ OrdinarySocketPath OrdinarySocketMode OwnerSocketPath OwnerSocketMode StateDirectoryPath DaemonHost TestDefaultsChoice }
   ConfigurationReceipt.{ LojixNexusConfiguration MetaConfigureOccurred }
@@ -46,7 +46,7 @@ Signal
   DeploymentWatch.{ Option<DeploymentIdentifier> Option<ClusterName> Option<NodeName> }
   ProposalSource.String
   SecretsDirectory.String
-  SecretsInput.[ NoSecrets SecretsDirectory.SecretsDirectory ]
+  SecretsInput.[ NoSecrets SecretsDirectory ]
   RequestedDeploymentAction.[ Host.HostDeployAction HistoricalUserEnvironment.HistoricalUserEnvironmentAction UserEnvironmentRetirement ]
   NodeName.String
   RejectedQuery.[ Marked.MarkedQueryRejection CommitSequenceUnreadable ]
